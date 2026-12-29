@@ -8,8 +8,10 @@ TEL, WA = '<a href="tel:+903122766661">0312 276 66 61</a>', 'https://wa.me/90533
 TOPLAM = sum(len(v) for v in REFERANS.values())
 assert TOPLAM == 38
 duz = lambda s: re.sub(r'<[^>]+>', '', s)
-def img(ad, alt='', gen='1800', yuk='1016', konum='', ek='loading="lazy"'):
-    return f'<img src="img/{ad}.webp" width="{gen}" height="{yuk}" alt="{alt}" {ek}' + (f' style="object-position:{konum}"' if konum else '') + '>'
+def img(ad, alt='', gen='1800', yuk='1016', konum='', ek='loading="lazy"', tam=False):
+    # Ekranda sonradan görünen görsellerin telefonda küçük kopyası (-k) iner.
+    kucuk = f' srcset="img/{ad}-k.webp 1080w, img/{ad}.webp {gen}w" sizes="(max-width:900px) 62vw, 100vw"' if 'lazy' in ek and not tam else ''
+    return f'<img src="img/{ad}.webp"{kucuk} width="{gen}" height="{yuk}" alt="{alt}" {ek}' + (f' style="object-position:{konum}"' if konum else '') + '>'
 
 def ust(aktif, seffaf):
     hiz = ''.join(f'<a href="{h["id"]}.html"><b>{h["kisa"]}</b><span>{h["ozet"]}</span></a>' for h in HIZMET)
@@ -90,13 +92,13 @@ faq = lambda l: {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEnti
 def kapanis(baslik='Kapınızı konuşalım', metin='Yeri, saatleri ve ihtiyacı yazın. Size uygun kadroyu ve teklifi hazırlayalım.', tur=''):
     return f'''<section class="bolum altin-zemin kapanis" data-bolum="Kapanış çağrısı"><h2>{baslik}</h2><div><p class="giris">{metin}</p><div class="dugmeler"><a class="dugme koyu" href="teklif.html{'#' + tur if tur else ''}">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></div></div></section>'''
 
-TUR_NOKTA = [('Kulübe', 52.6, 55), ('Oyun alanı', 46, 60.5), ('Arka bahçe', 42.4, 50), ('Bahçe yolu', 57.7, 63.5), ('Otopark', 88.5, 61), ('B blok girişi', 81.5, 51)]
+TUR_NOKTA = [('Kulübe', 42.6, 51), ('Havuz başı', 51, 57.5), ('Oyun alanı', 63.4, 52.5), ('Bahçe yolu', 50.4, 67.4), ('Otopark', 81.5, 63), ('B blok girişi', 91.4, 50)]
 def tur_bolumu(link=True):
     saat = ['02.00', '02.04', '02.07', '02.11', '', '02.18']
     return f'''<section class="tur koyu-zemin kayan" id="tur" data-adim="oku" data-bolum="Tur kontrolü">
   <div class="tur-kare">
-    <div class="tur-film">{img('okutma', 'Gece bahçe duvarındaki kontrol noktasına cihaz okutan güvenlik görevlisi', '1500', '1122', ek='class="okutma" loading="lazy"')}{img('gece', '', ek='class="gece" loading="lazy"')}
-      {''.join(f'<b class="nokta" data-x="{x}" data-y="{y}"><span>{a}</span></b>' for a, x, y in TUR_NOKTA)}</div>
+    <div class="tur-film">{img('okutma', 'Gece bahçe duvarındaki kontrol noktasına cihaz okutan güvenlik görevlisi', '1500', '1122', ek='class="okutma" loading="lazy"', tam=True)}<div class="gece">{img('gece', '', tam=True)}</div>
+      <div class="noktalar">{''.join(f'<b class="nokta" style="left:{x}%;top:{y}%"><span>{a}</span></b>' for a, x, y in TUR_NOKTA)}</div></div>
     <div class="tur-metin"><div class="yigin">
       <div class="t t-oku"><h2>Tur atıldı mı? Kayda bakın.</h2><p class="giris">Görevli sahayı gezer, her kontrol noktasına cihazını okutur. Sahada buna kısaca “tom” denir.</p>{'<p class="dugmeler"><a class="dugme cizgili" href="tur-kontrolu.html">Tur kontrol sistemi</a></p>' if link else ''}</div>
       <div class="t t-gez"><h2>Hangi nokta, saat kaçta?</h2><div class="cizelge"><p>Örnek gece turu kaydı</p><ol>{''.join(f'<li data-saat="{s}" class="{"okundu" if s else "eksik"}">{a}<span>{s or "okutulmadı"}</span></li>' for (a, _, _), s in zip(TUR_NOKTA, saat))}</ol><small>Atlanan nokta eksik görünür.</small></div></div>
@@ -110,8 +112,8 @@ def kat(ad, sinif, ek=''):
 ref_adlar = ''.join(f'<li>{a}<span>{y}</span></li>' for l in REFERANS.values() for a, y, _ in l)
 ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum="Açılış sahnesi">
   <div class="kare">
-    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube')}<div class="golge"></div>{kat('sonra', 'kat-sonra')}<div class="hale"></div></div>
-    <canvas class="polen" aria-hidden="true"></canvas>
+    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}<div class="golge"></div>{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}</div>
+    <canvas class="tuval" aria-hidden="true"></canvas>
     <div class="soz"><h1><span class="s s1">Güvende misiniz?</span><span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda biri var.</p></div>
     <div class="anlat"><p class="s s1"><span>Kapı açık, park boş, araçlar gelişigüzel.</span> <b>Aşağı kaydırın</b></p><p class="s s2">Giren çıkan belli, ışık yanıyor.</p><p class="s s3">Çocuklar dışarıda, araçlar yerinde.</p></div>
   </div>
@@ -265,6 +267,6 @@ yaz('404.html', 'Sayfa bulunamadı | 2AS Güvenlik', 'Aradığınız sayfa bulun
 # Bağlantı kontrolü
 for f in SAYFALAR:
     s = open(os.path.join(KOK, f), encoding='utf-8').read()
-    for h in re.findall(r'(?:href|src|srcset)="([^"#:]+)(?:#[^"]*)?"', s):
+    for h in re.findall(r'(img/[^" ]+) \d+w', s) + re.findall(r'(?:href|src|srcset)="([^"#: ]+)(?:#[^"]*)?"', s):
         assert os.path.exists(os.path.join(KOK, h)), (f, h)
 print(len(SAYFALAR), 'sayfa üretildi, bağlantılar tamam')

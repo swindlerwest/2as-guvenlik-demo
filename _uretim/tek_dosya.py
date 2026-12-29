@@ -9,6 +9,7 @@ sayfa, gorsel = {}, {}
 for f in sorted(x for x in os.listdir(KOK) if x.endswith('.html')):
     s = oku(f)
     govde = re.sub(r'<script.*?</script>', '', re.search(r'<body>(.*)</body>', s, re.S)[1], flags=re.S)
+    govde = re.sub(r' srcset="[^"]+ \d+w" sizes="[^"]+"', '', govde)   # tek dosyada küçük kopyalar kullanılmaz
     for g in re.findall(r'(?:src|srcset)="(img/[^"]+)"', govde): gorsel.setdefault(g, veri(g))
     sayfa[f[:-5]] = [re.search(r'<title>(.*?)</title>', s)[1], govde]
 css = re.sub(r'url\((font/[^)]+)\)', lambda m: f'url({veri(m[1])})', oku('stil.css')).replace('@view-transition{navigation:auto}', '')

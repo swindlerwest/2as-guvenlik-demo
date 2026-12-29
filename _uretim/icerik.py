@@ -6,7 +6,7 @@ HIZMET = [
   ozet='Kapıda tanıdık bir yüz, otoparkta düzen, gece bahçede devriye.',
   baslik='Site ve apartman güvenliği',
   meta='Ankara ve Sincan’da site güvenliği: giriş kontrolü, otopark düzeni, gece devriyesi ve tur kontrolü. 2AS Güvenlik, 18 yıllık tecrübe.',
-  alt='Sabah güneşinde bir site bahçesi: 2AS kulübesi, el sallayan görevli, parkta oynayan çocuklar ve düzgün park edilmiş araçlar',
+  alt='Sabah güneşinde modern bir sitenin araç girişi: 2AS kulübesi, el sallayan görevli, parkta oynayan çocuklar ve düzgün park edilmiş araçlar',
   giris='Çocuklar parktayken kapıda, siz uyurken bahçede biri olsun. Sitenizin giriş sayısına, otoparkına ve saatlerine göre kadro kurarız.',
   isler=[('Giriş kontrolü','Ziyaretçiyi, kuryeyi ve ustayı kaydeder, sakine haber verir.'),
    ('Otopark düzeni','Araçları yerine yönlendirir, çıkışları ve itfaiye yolunu açık tutar.'),

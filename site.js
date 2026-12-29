@@ -3,7 +3,7 @@
   'use strict';
   const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
   const sinirla = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)'), dokunmatik = matchMedia('(pointer: coarse)').matches;
   const WA = 'https://wa.me/905332496306?text=';
   const yap = (ad, metin, sinif) => { const e = document.createElement(ad); if (metin) e.textContent = metin; if (sinif) e.className = sinif; return e; };
   const dugme = (metin, tikla, sinif) => { const b = yap('button', metin, sinif); b.type = 'button'; b.addEventListener('click', () => tikla(b)); return b; };
@@ -32,8 +32,10 @@
 
   /* ---------- Telefon alt çubuğu ---------- */
   const hizli = $('.hizli'), sahne = $('#sahne');
-  const hizliBak = () => hizli.classList.toggle('gorun', scrollY > (sahne ? sahne.offsetHeight - innerHeight * .55 : innerHeight * .4));
-  addEventListener('scroll', hizliBak, { passive: true }); hizliBak();
+  let esik = 0, hizliAcik = false;
+  const hizliBak = () => { const a = scrollY > esik; if (a !== hizliAcik) hizli.classList.toggle('gorun', hizliAcik = a); };
+  new ResizeObserver(() => { esik = sahne ? sahne.offsetHeight - innerHeight * .55 : innerHeight * .4; hizliBak(); }).observe(document.body);
+  addEventListener('scroll', hizliBak, { passive: true });
 
   /* ---------- Ofis açık mı (Google İşletme Profili saatleri) ---------- */
   {
@@ -62,38 +64,47 @@
   /* ---------- Gece turu ----------
      Okutma karesi, cihazın değdiği noktadan gece bahçesine açılır. Kaydırdıkça noktalar sırayla okutulur. */
   for (const tur of $$('.tur.kayan')) {
-    const kare = $('.tur-kare', tur), film = $('.tur-film', tur), gece = $('.gece', tur), noktalar = $$('.nokta', tur), satir = $$('.cizelge li', tur);
-    const yer = noktalar.map(n => [n.dataset.x / 100, n.dataset.y / 100]);
-    let istek = 0, q = -1;
-    const ciz = () => {
-      istek = 0;
-      const G = film.clientWidth, Y = film.clientHeight, h = sinirla((scrollY - tur.offsetTop) / (tur.offsetHeight - kare.clientHeight));
-      q = q < 0 || azHareket.matches || Math.abs(h - q) < .0005 ? h : q + (h - q) * .2;
-      let t = sinirla((q - .2) / .2); if (azHareket.matches) t = +(q > .3);
-      const o1 = Math.max(G / 1500, Y / 1122), cx = (G - 1500 * o1) * .72 + 1085 * o1, cy = (Y - 1122 * o1) * .45 + 490 * o1;
-      const uzak = Math.hypot(Math.max(cx, G - cx), Math.max(cy, Y - cy)), r = t * uzak * 1.35;
-      gece.style.visibility = t > 0 ? 'visible' : 'hidden';
-      gece.style.webkitMaskImage = gece.style.maskImage = t > 0 && t < 1 ? `radial-gradient(circle at ${cx}px ${cy}px,#000 ${r * .74}px,transparent ${r}px)` : 'none';
-      const adim = sinirla((q - .42) / .5) * noktalar.length, su = Math.min(noktalar.length - 1, Math.floor(adim)), ara = sinirla((adim - su) * 2.2 - 1.2);
+    const kare = $('.tur-kare', tur), film = $('.tur-film', tur), gece = $('.gece', tur), resim = $('img', gece), kat = $('.noktalar', tur), noktalar = $$('.nokta', tur), satir = $$('.cizelge li', tur);
+    const yer = noktalar.map(n => parseFloat(n.style.left) / 100), son = noktalar.length - 1;
+    let istek = 0, q = -1, zaman = 0, bas = 0, yol = 1, odak = [], ky = 0, cx = 0, cy = 0, uzak = 0, sonAdim = '';
+    const olc = () => {
+      const G = film.clientWidth, Y = film.clientHeight, o = Math.max(G / 1800, Y / 1016), gen = 1800 * o, yuk = 1016 * o, o1 = Math.max(G / 1500, Y / 1122);
+      bas = tur.offsetTop; yol = tur.offsetHeight - kare.clientHeight;
+      film.style.setProperty('--gen', gen + 'px'); film.style.setProperty('--yuk', yuk + 'px');
       // Dar ekranda kamera, okutulan noktayı takip eder.
-      const o = Math.max(G / 1800, Y / 1016), tasmaX = 1800 * o - G, tasmaY = 1016 * o - Y, dar = G < 901;
-      const odak = i => sinirla(yer[i][0] * 1800 * o - G * (dar ? .5 : .62), 0, tasmaX);
-      const kx = tasmaX > 0 ? odak(su) + (odak(Math.min(su + 1, noktalar.length - 1)) - odak(su)) * ara * ara * (3 - 2 * ara) : 0;
-      gece.style.objectPosition = `${tasmaX > 0 ? kx / tasmaX * 100 : 50}% 50%`;
-      noktalar.forEach((n, i) => {
-        n.style.left = yer[i][0] * 1800 * o - kx + 'px'; n.style.top = yer[i][1] * 1016 * o - tasmaY / 2 + 'px';
-        const gecti = q > .42 && adim >= i + .25, eksik = !satir[i].dataset.saat;
-        n.classList.toggle('okundu', gecti && !eksik); n.classList.toggle('eksik', gecti && eksik); n.classList.toggle('simdi', q > .4 && i === su);
-        satir[i].className = gecti ? (eksik ? 'eksik' : 'okundu') : '';
-        const m = gecti ? satir[i].dataset.saat || 'okutulmadı' : 'bekliyor', s = satir[i].lastElementChild;
-        if (s.textContent !== m) s.textContent = m;
-      });
-      tur.dataset.adim = t > .5 ? 'gez' : 'oku';
+      odak = yer.map(x => sinirla(x * gen - G * (G < 901 ? .5 : .62), 0, gen - G)); ky = (yuk - Y) / 2;
+      cx = (G - 1500 * o1) * .72 + 1085 * o1; cy = (Y - 1122 * o1) * .45 + 490 * o1; // cihazın noktaya değdiği yer
+      uzak = Math.hypot(Math.max(cx, G - cx), Math.max(cy, Y - cy));
+      q = -1; uyan();
+    };
+    const ciz = z => {
+      istek = 0;
+      const h = sinirla((scrollY - bas) / yol), once = q;
+      q = q < 0 || dokunmatik || azHareket.matches || Math.abs(h - q) < .0005 ? h : q + (h - q) * (1 - Math.exp(-Math.min(64, z - zaman) / 60));
+      zaman = z;
+      if (q === once) return;
+      let t = sinirla((q - .16) / .2); if (azHareket.matches) t = +(q > .3);
+      gece.style.visibility = t > 0 ? 'visible' : 'hidden';
+      gece.style.clipPath = t > 0 && t < 1 ? `circle(${t * uzak}px at ${cx}px ${cy}px)` : 'none';
+      const adim = sinirla((q - .38) / .54) * noktalar.length, su = Math.min(son, Math.floor(adim)), ara = sinirla((adim - su) * 2.2 - 1.2);
+      const kx = odak[su] + (odak[Math.min(su + 1, son)] - odak[su]) * ara * ara * (3 - 2 * ara);
+      resim.style.transform = kat.style.transform = `translate3d(${-kx}px,${-ky}px,0)`;
+      // Sınıflar ve yazılar yalnızca yeni bir noktaya gelince değişir.
+      const okunan = q > .38 ? Math.floor(adim + .75) : 0, durum = `${okunan} ${q > .36 ? su : -1} ${t > .5}`;
+      if (durum !== sonAdim) {
+        sonAdim = durum; tur.dataset.adim = t > .5 ? 'gez' : 'oku';
+        noktalar.forEach((n, i) => {
+          const gecti = i < okunan, eksik = !satir[i].dataset.saat;
+          n.className = 'nokta' + (gecti ? (eksik ? ' eksik' : ' okundu') : '') + (q > .36 && i === su ? ' simdi' : '');
+          satir[i].className = gecti ? (eksik ? 'eksik' : 'okundu') : '';
+          satir[i].lastElementChild.textContent = gecti ? satir[i].dataset.saat || 'okutulmadı' : 'bekliyor';
+        });
+      }
       if (q !== h) uyan();
     };
     const uyan = () => { istek ||= requestAnimationFrame(ciz); };
-    addEventListener('scroll', () => { const k = tur.getBoundingClientRect(); if (k.top < innerHeight && k.bottom > 0) uyan(); }, { passive: true });
-    new ResizeObserver(uyan).observe(film); uyan();
+    addEventListener('scroll', () => { if (scrollY > bas - innerHeight && scrollY < bas + yol + innerHeight * 2) uyan(); }, { passive: true });
+    const g = new ResizeObserver(olc); g.observe(film); g.observe(document.body);
   }
 
   /* ---------- Güvenlik testi ----------
@@ -104,7 +115,9 @@
     let cevap = [];
     const isik = () => {
       const G = film.clientWidth, Y = film.clientHeight, e = cevap.filter(x => x).length / SORU.length;
-      iyi.style.setProperty('--r', e * Math.hypot(G * .735, Y * .53) / .72 * (e === 1 ? 1.02 : .86) + 'px');
+      // Işık, görseldeki 2AS tabelasından büyür (stil.css: object-position 34% 50%).
+      const o = Math.max(G / 2000, Y / 1129), x = (G - 2000 * o) * .34 + 546 * o, y = (Y - 1129 * o) * .5 + 444 * o;
+      iyi.style.clipPath = `circle(${e * Math.hypot(Math.max(x, G - x), Math.max(y, Y - y)) * 1.02}px at ${x}px ${y}px)`;
     };
     const goster = odak => {
       const i = cevap.length, sayac = yap('div', '', 'sayac');
