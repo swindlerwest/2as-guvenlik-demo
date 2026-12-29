@@ -7,7 +7,7 @@ TIP = {'webp': 'image/webp', 'svg': 'image/svg+xml', 'woff2': 'font/woff2'}
 veri = lambda f: f'data:{TIP[f.rsplit(".", 1)[1]]};base64,' + base64.b64encode(open(os.path.join(KOK, f), 'rb').read()).decode()
 sayfa, gorsel = {}, {}
 for f in sorted(x for x in os.listdir(KOK) if x.endswith('.html')):
-    s = oku(f)
+    s = re.sub(r'\?v=[0-9a-f]{6}(?=[" ])', '', oku(f))
     govde = re.sub(r'<script.*?</script>', '', re.search(r'<body>(.*)</body>', s, re.S)[1], flags=re.S)
     govde = re.sub(r' srcset="[^"]+ \d+w" sizes="[^"]+"', '', govde)   # tek dosyada küçük kopyalar kullanılmaz
     for g in re.findall(r'(?:src|srcset)="(img/[^"]+)"', govde): gorsel.setdefault(g, veri(g))

@@ -1,6 +1,6 @@
 """Sayfaları üretir. Çalıştırma: python3 _uretim/uret.py
 Metinler icerik.py içinde, görünüm stil.css, davranış site.js ve sahne.js içinde."""
-import json, os, re, sys
+import functools, hashlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from icerik import B, HIZMET, REFERANS, REF_TUR, TEST, SSS
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -112,10 +112,10 @@ def kat(ad, sinif, ek=''):
 ref_adlar = ''.join(f'<li>{a}<span>{y}</span></li>' for l in REFERANS.values() for a, y, _ in l)
 ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum="Açılış sahnesi">
   <div class="kare">
-    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}<div class="golge"></div>{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}</div>
+    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}<img class="araba" src="img/araba.webp" width="800" height="320" alt="" fetchpriority="high"><div class="golge"></div>{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}</div>
     <canvas class="tuval" aria-hidden="true"></canvas>
-    <div class="soz"><h1><span class="s s1">Güvende misiniz?</span><span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda biri var.</p></div>
-    <div class="anlat"><p class="s s1"><span>Kapı açık, park boş, araçlar gelişigüzel.</span> <b>Aşağı kaydırın</b></p><p class="s s2">Giren çıkan belli, ışık yanıyor.</p><p class="s s3">Çocuklar dışarıda, araçlar yerinde.</p></div>
+    <div class="soz"><h1><span class="s s1">Güvende misiniz?</span><span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda <br>biri var.</p></div>
+    <div class="anlat"><p class="s s1">Kapı açık, park boş, yol kapalı. <b>Aşağı kaydırın</b></p><p class="s s2">Giren çıkan belli, ışık yanıyor.</p><p class="s s3">Çocuklar parkta, herkes güvende.</p></div>
   </div>
   <div class="marka"><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik"><div class="yazi"><h2>18 yıllık tecrübe</h2><p>400'ün üzerinde görevli, Sincan'dan Çankaya'ya {TOPLAM} referans. Site kapısından makam korumasına kadar.</p><p class="dugmeler"><a class="dugme" href="teklif.html">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></p></div></div>
 </section>
@@ -269,4 +269,12 @@ for f in SAYFALAR:
     s = open(os.path.join(KOK, f), encoding='utf-8').read()
     for h in re.findall(r'(img/[^" ]+) \d+w', s) + re.findall(r'(?:href|src|srcset)="([^"#: ]+)(?:#[^"]*)?"', s):
         assert os.path.exists(os.path.join(KOK, h)), (f, h)
+
+# Dosya değişince adresi de değişir (?v=...), tarayıcı eski görseli veya kodu göstermez
+@functools.cache
+def surum(f): return f + '?v=' + hashlib.md5(open(os.path.join(KOK, f), 'rb').read()).hexdigest()[:6]
+for f in SAYFALAR:
+    s = open(os.path.join(KOK, f), encoding='utf-8').read()
+    s = re.sub(r'(?<=[" ])(img/[\w-]+\.(?:webp|svg)|\w[\w-]*\.(?:css|js))(?=[" ])', lambda m: surum(m[1]), s)
+    open(os.path.join(KOK, f), 'w', encoding='utf-8').write(s)
 print(len(SAYFALAR), 'sayfa üretildi, bağlantılar tamam')
