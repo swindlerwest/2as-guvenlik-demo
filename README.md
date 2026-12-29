@@ -1,31 +1,21 @@
 # 2AS Güvenlik web sitesi (taslak)
 
-Kaydırdıkça ilerleyen bir hikâye: güvenliksiz bir site bahçesi ("Güvende misiniz?"), 2AS kulübesinin gelişi ("Artık kapıda biri var.") ve çocukların dışarı çıktığı güvenli hâli ("2AS Güvenlik ile evet."). Ardından tecrübe, eğitim, VIP ve makam koruması, hizmetler, referanslar, teklif ve iletişim gelir.
+- **Kök klasör:** premium sürüm (30.12.2026). 18 sayfa.
+- **`surum-1/`:** ilk taslak. Olduğu gibi korunur, değiştirilmez.
 
-## Açmak için
-`index.html` dosyasına çift tıklamak yeterli. Kurulum gerekmez.
+`index.html` dosyasını açmak yeterli, kurulum gerekmez.
 
-## Dosyalar
-| Dosya | Ne işe yarar |
-|---|---|
-| `index.html` | Ana sayfa |
-| `kvkk.html`, `cerez.html` | Yasal metinler (taslak) |
-| `stil.css` | Görünüm |
-| `site.js` | Açılış sahnesi, referans paneli, teklif mesajı |
-| `fiup-olcum.js` | Çerez penceresi ve tıklama takibi. Numaralar boş, hiçbir şey ölçmez |
-| `img/`, `font/` | Görseller, logo ve açık lisanslı yazı tipleri (Saira, Hanken Grotesk) |
+## Düzen
+- `_uretim/icerik.py` metinler, `_uretim/uret.py` sayfa kalıpları. Metin değişince `python3 _uretim/uret.py` çalıştırılır; HTML sayfaları elle düzeltilmez.
+- `stil.css` görünüm, `sahne.js` ana sayfa açılışı, `site.js` menü, gece turu, test, referanslar ve formlar.
+- `ayar.js` çerez ve ölçüm ayarları. Numaralar boş, hiçbir takip kodu yüklenmez.
+- `_uretim/tek_dosya.py cikti.html` bütün siteyi tek dosyalık önizlemeye çevirir.
 
-## Yayından önce tamamlanacaklar
-- [ ] Resmî unvan, vergi veya MERSİS no, sorumlu kişi, 5188 faaliyet izni no
-- [ ] Çalışan bir e-posta adresi (eski sitedeki adres çalışmıyor)
-- [ ] Tecrübe yılı: burada 18 yazıyor, firmanın bugünkü sitesinde "12+" geçiyor
-- [ ] "400'ün üzerinde görevli" ve "kamuda özel ekiplerde görev yapmış eğitmenler" ifadelerinin firma onayı ve belgesi
-- [ ] Referans listesinin güncelliği ve firmaların adlarının kullanım izni
-- [ ] Lions 1071 Temizlik ve Lions 1071 Vip Taşımacılık'ın hangi şirkete bağlı olduğu
-- [ ] KVKK saklama süreleri, barındırma firması, hukukçu kontrolü
-- [ ] Analytics, Clarity ve Meta hesapları firma adına açılınca numaralar `FIUP_OLCUM` içine; `onizleme: true` silinecek
-- [ ] `noindex` satırları silinecek, `og:image` tam adresle yazılacak
-- [ ] İstenirse yapay zekâ görselleri yerine gerçek ekip ve kulübe fotoğrafları
+## Yayından önce
+- Sarı işaretli bilgiler firmadan alınacak: unvan, vergi veya MERSİS no, sorumlu kişi, faaliyet izni no, e-posta, saklama süreleri, barındırma.
+- Tur kontrolü ("tom"): kullanılan cihaz ve rapor biçimi firmaya sorulacak. Gece turu kaydı örnektir.
+- Hizmet açıklamaları, 18 yıl, 400'ün üzerinde görevli ve eğitmen bilgisi firmaya onaylatılacak.
+- `noindex` satırı kaldırılacak, `ayar.js` içindeki `onizleme` satırı silinecek, `og:image` tam adresle yazılacak.
+- Fotoğraflar yapay zekâ ile hazırlandı, sitede yazılı. Firmanın gerçek fotoğrafları gelirse değiştirilecek.
 
-## Görseller
-Fotoğraflar yapay zekâ ile hazırlandı, görünen kişiler gerçek değildir. Sitenin altında bu yazılıdır. Logo firmanın kendi logosudur.
+Yazı tipleri: Saira ve Hanken Grotesk (SIL OFL, lisanslar `font/` içinde).
