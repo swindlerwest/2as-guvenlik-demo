@@ -11,7 +11,7 @@ duz = lambda s: re.sub(r'<[^>]+>', '', s)
 def img(ad, alt='', gen='1800', yuk='1016', konum='', ek='loading="lazy"', tam=False):
     # Ekranda sonradan görünen görsellerin telefonda küçük kopyası (-k) iner.
     kucuk = f' srcset="img/{ad}-k.webp 1080w, img/{ad}.webp {gen}w" sizes="(max-width:900px) 62vw, 100vw"' if 'lazy' in ek and not tam else ''
-    return f'<img src="img/{ad}.webp"{kucuk} width="{gen}" height="{yuk}" alt="{alt}" {ek}' + (f' style="object-position:{konum}"' if konum else '') + '>'
+    return f'<img src="img/{ad}.webp"{kucuk}{" decoding=\"async\"" if "lazy" in ek else ""} width="{gen}" height="{yuk}" alt="{alt}" {ek}' + (f' style="object-position:{konum}"' if konum else '') + '>'
 
 def ust(aktif, seffaf):
     hiz = ''.join(f'<a href="{h["id"]}.html"><b>{h["kisa"]}</b><span>{h["ozet"]}</span></a>' for h in HIZMET)
@@ -117,7 +117,7 @@ def kat(ad, sinif, ek=''):
 ref_adlar = ''.join(f'<li>{a}<span>{y}</span></li>' for l in REFERANS.values() for a, y, _ in l)
 ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum="Açılış sahnesi">
   <div class="kare">
-    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}<div class="golge"></div>{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}</div>
+    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}<div class="isik"></div><img class="net" src="img/logo-net.webp" width="1204" height="356" alt="" fetchpriority="low"></div>
     <canvas class="tuval" aria-hidden="true"></canvas>
     <div class="soz"><h1><span class="s s1">Güvende misiniz?</span><span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda <br>biri var.</p></div>
     <div class="anlat"><p class="s s1">Kapı açık, park boş, yol kapalı. <b>Aşağı kaydırın</b></p><p class="s s2">Giren çıkan belli, ışık yanıyor.</p><p class="s s3">Çocuklar parkta, herkes güvende.</p></div>
@@ -126,7 +126,7 @@ ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum
   <div class="marka"><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik"><div class="yazi"><h2>18 yıllık tecrübe</h2><p>400'ün üzerinde görevli, Sincan'dan Çankaya'ya {TOPLAM} referans. Site kapısından makam korumasına kadar.</p><p class="dugmeler"><a class="dugme" href="teklif.html">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></p></div></div>
 </section>
 <section class="vitrin" data-bolum="Hizmet vitrini">
-  <div class="liste"><h2>Neyi koruyalım?</h2><ul>{''.join(f'<li{" class=secili" if i == 0 else ""}><a href="{h["id"]}.html"><img src="img/{h["img"]}-kart.webp" width="900" height="1000" alt="" loading="lazy"><b>{h["kisa"]}</b><span><i>{h["ozet"]}</i></span></a></li>' for i, h in enumerate(HIZMET))}</ul></div>
+  <div class="liste"><h2>Neyi koruyalım?</h2><ul>{''.join(f'<li{" class=secili" if i == 0 else ""}><a href="{h["id"]}.html"><img src="img/{h["img"]}-kart.webp" width="900" height="1000" alt="" loading="lazy" decoding="async"><b>{h["kisa"]}</b><span><i>{h["ozet"]}</i></span></a></li>' for i, h in enumerate(HIZMET))}</ul></div>
   <div class="resim" aria-hidden="true">{''.join(img(h["img"], "", h["gen"], h["yuk"], h["konum"], ('class="secili" ' if i == 0 else '') + 'loading="lazy"') for i, h in enumerate(HIZMET))}</div>
 </section>
 {tur_bolumu()}

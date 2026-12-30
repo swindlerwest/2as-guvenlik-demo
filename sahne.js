@@ -1,17 +1,19 @@
 /* Ana sayfa açılış sahnesi: güven kulübeden yayılır.
-   Üç kare tek bir WebGL tuvalinde birleşir: ışık tabeladan büyür, sonunda kamera tabelaya girer.
-   Yolu kapatan araba kayarak çekilmez: ışık üstünden geçerken kaybolur, sonraki karede park yerinde durur.
-   Ekran kartı kullanılamıyorsa aynı akış clip-path ile çalışır. */
+   İki yol var:
+   1. Hafif yol (telefon, tablet, az hareket isteyenler ve ekran kartı yavaş bilgisayarlar): kaydırma yalnızca aşamayı
+      seçer, geçişleri stil.css'teki opacity ve transform geçişleri yapar. Kaydırırken kare kare çizim yoktur, bu yüzden
+      Safari takılmaz. Tabeladaki net logo filmin içindedir, kamerayla birlikte büyür.
+   2. Fareli bilgisayar: üç kare tek bir WebGL tuvalinde birleşir, ışık kaydırdıkça tabeladan büyür. */
 {
   'use strict';
   const $ = s => document.querySelector(s), sinirla = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const azHareket = matchMedia('(prefers-reduced-motion: reduce)'), dokunmatik = matchMedia('(pointer: coarse)').matches;
+  const hafif = matchMedia('(pointer: coarse), (max-width: 900px), (prefers-reduced-motion: reduce)').matches;
   const sahne = $('#sahne'), kare = $('.kare'), film = $('.film'), marka = $('.marka'), logo = $('.marka img'), ust = $('.ust'), tuval = $('.tuval'), perde = $('.perde');
-  const kulube = $('.kat-kulube'), sonra = $('.kat-sonra'), resimler = [...document.querySelectorAll('.kat img')];
-  kare.append(perde, marka);
+  const resimler = [...document.querySelectorAll('.kat img')];
+  kare.append(marka); film.insertBefore(perde, $('.net'));
 
   let G = 0, Y = 0, merkez = [0, 0], enUzak = 0, buyut = 1, hedef = [0, 0], boy = [0, 0], kay = [0, 0], ustY = 0, yol = 1, tabela = [], duz = [];
-  let p = -1, istek = 0, sonZaman = 0, sonCizim = 0, D = {}, gl = null, S, o = 1;
+  let p = -1, istek = 0, sonZaman = 0, sonCizim = 0, asama = 1, D = {}, gl = null, S, o = 1;
   // r: görsel boyutu, q: logo.svg'nin dört köşesinin tabelada düştüğü yer (sol üst, sağ üst, sağ alt, sol alt; görsel pikseli).
   const YATAY = { r: [2000, 1129], q: [463.8, 423, 624.1, 409.1, 622.9, 467.4, 463.6, 479.2] };
   const DIKEY = { r: [1080, 1913], q: [142.4, 1076.9, 279.8, 1069.8, 276.4, 1117, 143.1, 1122.5] };
@@ -30,55 +32,59 @@
     tabela = q.map((v, i) => kay[i % 2] + v * o);
     const yx = tw * o / 2, yy = yx * logo.offsetHeight / logo.offsetWidth;
     duz = [-yx, -yy, yx, -yy, yx, yy, -yx, yy].map((v, i) => merkez[i % 2] + v);
-    film.style.transformOrigin = `${merkez[0]}px ${merkez[1]}px`;
+    // Hafif yolun ölçüleri: --son kameranın tabelaya girdiği yer, --tabela ve --duz logonun ilk ve son duruşu (stil.css)
+    const w = logo.offsetWidth, y = logo.offsetHeight, yaz = (ad, x) => film.style.setProperty(ad, x);
+    yaz('--mx', merkez[0] + 'px'); yaz('--my', merkez[1] + 'px'); yaz('--lw', w + 'px'); yaz('--lh', y + 'px');
+    yaz('--son', `translate(${hedef[0] - merkez[0]}px,${hedef[1] - merkez[1]}px) scale(${buyut})`);
+    yaz('--tabela', oturt(tabela, w, y)); yaz('--duz', oturt(duz, w, y));
     gl?.boyut();
     p = -1; uyan();
   }
   // Logoyu (sol üst köşesi 0,0) verilen dört köşeye oturtan perspektif dönüşümü
-  function oturt([a, b, c, d, e, f, g, h]) {
-    const w = logo.offsetWidth, y = logo.offsetHeight, m = c - e, n = d - f, r = g - e, s = h - f, u = a - c + e - g, v = b - d + f - h, det = m * s - r * n;
+  function oturt([a, b, c, d, e, f, g, h], w = logo.offsetWidth, y = logo.offsetHeight) {
+    const m = c - e, n = d - f, r = g - e, s = h - f, u = a - c + e - g, v = b - d + f - h, det = m * s - r * n;
     const i = (u * s - r * v) / det, j = (m * v - u * n) / det;
     return `matrix3d(${[(c - a + i * c) / w, (d - b + i * d) / w, 0, i / w, (g - a + j * g) / y, (h - b + j * h) / y, 0, j / y, 0, 0, 1, 0, a, b, 0, 1].map(x => +x.toFixed(7))})`;
   }
+  function gec(a) {
+    const n = +a || 3;
+    sahne.classList.toggle('ileri', n > asama); asama = n;
+    sahne.dataset.asama = a;
+  }
   function hesapla() {
-    let t1 = sinirla((p - .05) / .25), t2 = sinirla((p - .36) / .26), t3 = sinirla((p - .7) / .23);
-    if (azHareket.matches) { t1 = +(p > .2); t2 = +(p > .45); t3 = +(p > .75); }
+    const t1 = sinirla((p - .05) / .25), t2 = sinirla((p - .36) / .26), t3 = sinirla((p - .7) / .23);
     const e = t3 * t3 * (3 - 2 * t3), b = Math.pow(buyut, e), k = buyut === 1 ? 0 : (b - 1) / (buyut - 1), y = enUzak * .3;
-    D = azHareket.matches ? { r1: t1 * (enUzak + y), r2: t2 * (enUzak + y), y, s: 1, x: 0, z: 0, hale: 0 }
-      : { r1: t1 * (enUzak + y), r2: t2 * (enUzak + y), y, s: b * (1 + .06 * (1 - sinirla(p / .72))), x: (hedef[0] - merkez[0]) * k, z: (hedef[1] - merkez[1]) * k, hale: t2 > 0 && t2 < 1 ? .42 * (1 - t2) : 0 };
-    D.t3 = t3;
+    D = { r1: t1 * (enUzak + y), r2: t2 * (enUzak + y), y, s: b * (1 + .06 * (1 - sinirla(p / .72))), x: (hedef[0] - merkez[0]) * k, z: (hedef[1] - merkez[1]) * k, hale: t2 > 0 && t2 < 1 ? .42 * (1 - t2) : 0, t3 };
     // Tabeladaki logonun üstüne aynı yerde, aynı açıyla net logo gelir ve kamerayla büyür; duvar koyu perdenin altında kaybolur.
-    D.perde = azHareket.matches ? t3 : sinirla((t3 - .3) / .4);
-    logo.style.opacity = azHareket.matches ? 1 : sinirla(t3 / .22);
-    if (azHareket.matches || t3 === 1) logo.style.transform = 'none';
+    D.perde = sinirla((t3 - .3) / .4);
+    logo.style.opacity = sinirla(t3 / .22);
+    if (t3 === 1) logo.style.transform = 'none';
     else {
       const f = sinirla((e - .35) / .65), L = logo.offsetLeft, U = logo.offsetTop;
       logo.style.transform = oturt(tabela.map((v, i) => { const j = i % 2; return (v + (duz[i] - v) * f - merkez[j]) * D.s + merkez[j] + (j ? D.z - U : D.x - L); }));
     }
     perde.style.opacity = D.perde; perde.style.visibility = marka.style.visibility = t3 > 0 ? 'visible' : 'hidden';
-    if (!gl) {
-      film.style.transform = `translate(${D.x}px,${D.z}px) scale(${D.s})`;
-      for (const [kat, r] of [[kulube, D.r1], [sonra, D.r2]]) {
-        kat.style.visibility = r > 0 ? 'visible' : 'hidden';
-        kat.style.clipPath = r > 0 && r < enUzak + y ? `circle(${r}px at ${merkez[0]}px ${merkez[1]}px)` : 'none';
-      }
-    }
     const a = String(t3 > .9 ? 4 : t3 > .12 ? 'gecis' : t2 > .55 ? 3 : t1 > .4 ? 2 : 1);
-    if (sahne.dataset.asama !== a) sahne.dataset.asama = a;
+    if (sahne.dataset.asama !== a) gec(a);
     ust.classList.toggle('seffaf', t2 < .5);
   }
   function dongu(z) {
     istek = 0;
-    const h = sinirla((scrollY - ustY) / yol), gorunur = scrollY < ustY + yol + Y, dt = Math.min(64, z - sonZaman);
+    const s = scrollY, h = sinirla((s - ustY) / yol), gorunur = s < ustY + yol + Y;
+    if (!window.sahneBitti && s > ustY + yol + Y * .45) { window.sahneBitti = true; dispatchEvent(new Event('sahne-bitti')); }
+    if (!gl) {
+      const a = h < .2 ? 1 : h < .47 ? 2 : h < .74 ? 3 : 4;
+      if (sahne.dataset.asama !== String(a)) { gec(a); ust.classList.toggle('seffaf', a < 3); }
+      return;
+    }
+    const dt = Math.min(64, z - sonZaman), once = p, fark = h - p;
     sonZaman = z;
-    const once = p, fark = h - p;
-    // Parmakla kaydırma zaten yumuşaktır, gecikme eklenmez. Fare tekerleğinin adımları süreye göre yumuşatılır.
-    p = p < 0 || dokunmatik || azHareket.matches || !gorunur || Math.abs(fark) < .0005 ? h : p + fark * (1 - Math.exp(-dt / 60));
+    // Fare tekerleğinin adımları süreye göre yumuşatılır.
+    p = p < 0 || !gorunur || Math.abs(fark) < .0005 ? h : p + fark * (1 - Math.exp(-dt / 60));
     if (p !== once) hesapla();
     // Kaydırma yokken bulut ve polen saniyede 30 kareyle sürer, sahne ekrandan çıkınca durur.
-    if (gl && gorunur && D.perde < 1 && (p !== once || z - sonCizim > 32)) { gl.ciz(z); sonCizim = z; }
-    if (gorunur && (p !== h || (gl && D.perde < 1 && !azHareket.matches && !document.hidden))) uyan();
-    if (!window.sahneBitti && scrollY > ustY + yol + Y * .45) { window.sahneBitti = true; dispatchEvent(new Event('sahne-bitti')); }
+    if (gorunur && D.perde < 1 && (p !== once || z - sonCizim > 32)) { gl.ciz(z); sonCizim = z; }
+    if (gorunur && (p !== h || (D.perde < 1 && !document.hidden))) uyan();
   }
   function uyan() { istek ||= requestAnimationFrame(dongu); }
 
@@ -134,12 +140,12 @@ o=(.4+.3*sin(t*1.1+a.z*30.))*step(distance(q,m),r);gl_Position=vec4(x*2.-1.,1.-y
       },
       boyut() { d = Math.min(devicePixelRatio || 1, ust, G > 900 ? 1.5 : 2); tuval.width = G * d; tuval.height = Y * d; c.viewport(0, 0, tuval.width, tuval.height); },
       ciz(z) {
-        const t = azHareket.matches ? 0 : z / 1000;
+        const t = z / 1000;
         c.useProgram(ana); c.bindBuffer(c.ARRAY_BUFFER, dortgen); c.vertexAttribPointer(0, 2, c.FLOAT, false, 0, 0);
         c.uniform2f(U.ekran, G, Y); c.uniform2f(U.boy, ...boy); c.uniform2f(U.kay, ...kay); c.uniform2f(U.m, ...merkez); c.uniform2f(U.z, D.x, D.z);
         c.uniform1f(U.s, D.s); c.uniform1f(U.r1, D.r1); c.uniform1f(U.r2, D.r2); c.uniform1f(U.y, D.y); c.uniform1f(U.h, D.hale); c.uniform1f(U.t, t); c.uniform1f(U.d, d);
         c.drawArrays(c.TRIANGLES, 0, 3);
-        if (D.r2 > 0 && D.t3 < .3 && !azHareket.matches) {
+        if (D.r2 > 0 && D.t3 < .3) {
           c.useProgram(toz); c.enable(c.BLEND); c.bindBuffer(c.ARRAY_BUFFER, tane); c.vertexAttribPointer(0, 3, c.FLOAT, false, 0, 0);
           c.uniform2f(V.ekran, G, Y); c.uniform2f(V.m, ...merkez); c.uniform1f(V.t, t); c.uniform1f(V.d, d); c.uniform1f(V.r, D.r2 * .8);
           c.drawArrays(c.POINTS, 0, POLEN); c.disable(c.BLEND);
@@ -148,13 +154,17 @@ o=(.4+.3*sin(t*1.1+a.z*30.))*step(distance(q,m),r);gl_Position=vec4(x*2.-1.,1.-y
     };
   }
   const nefes = () => new Promise(r => setTimeout(r));
-  function birak() { gl = null; tuval.remove(); film.classList.remove('gl'); p = -1; uyan(); }
+  function birak() {
+    gl = null; tuval.remove(); sahne.classList.remove('gl'); film.insertBefore(perde, $('.net'));
+    for (const e of [logo, perde, marka]) e.style.cssText = '';
+    uyan();
+  }
   async function basla() {
     try {
       const yeni = kur();
       const doldur = async () => { for (let i = 0; i < 3; i++) { await resimler[i].decode(); yeni.yukle(i); await nefes(); } };
       await doldur();
-      yeni.dene(); gl = yeni; film.classList.add('gl'); film.style.transform = ''; p = -1; uyan();
+      yeni.dene(); gl = yeni; kare.insertBefore(perde, marka); sahne.classList.add('gl'); p = -1; uyan();
       // Telefon yan çevrilince diğer ölçüdeki kareler yüklenir.
       let bekle = 0;
       for (const r of resimler) r.addEventListener('load', () => { clearTimeout(bekle); bekle = setTimeout(() => doldur().then(() => { p = -1; uyan(); }, birak), 60); });
@@ -167,5 +177,9 @@ o=(.4+.3*sin(t*1.1+a.z*30.))*step(distance(q,m),r);gl_Position=vec4(x*2.-1.,1.-y
   new ResizeObserver(olc).observe(kare);
   logo.complete || logo.addEventListener('load', olc);
   olc();
-  basla();
+  if (hafif) {
+    tuval.remove();
+    // Kareler sırayla ve arka planda çözülür, geçiş ancak kare hazırsa görünür.
+    (async () => { for (const r of resimler) { try { await r.decode(); } catch { } r.closest('.kat').classList.add('cozuldu'); } })();
+  } else { for (const r of resimler) r.closest('.kat').classList.add('cozuldu'); basla(); }
 }

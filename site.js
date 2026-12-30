@@ -3,7 +3,9 @@
   'use strict';
   const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
   const sinirla = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const azHareket = matchMedia('(prefers-reduced-motion: reduce)'), dokunmatik = matchMedia('(pointer: coarse)').matches;
+  const dokunmatik = matchMedia('(pointer: coarse)').matches;
+  // Hafif yol: telefonda kaydırma yalnızca adımı seçer, hareketi stil.css'teki geçişler yapar. Kaydırırken kare kare çizim yoktur.
+  const hafif = matchMedia('(pointer: coarse), (max-width: 900px), (prefers-reduced-motion: reduce)').matches;
   const WA = 'https://wa.me/905332496306?text=';
   const yap = (ad, metin, sinif) => { const e = document.createElement(ad); if (metin) e.textContent = metin; if (sinif) e.className = sinif; return e; };
   const dugme = (metin, tikla, sinif) => { const b = yap('button', metin, sinif); b.type = 'button'; b.addEventListener('click', () => tikla(b)); return b; };
@@ -35,13 +37,23 @@
      Kayma visualViewport.offsetTop ile görülür, menü o kadar aşağı alınır. Klavye açıkken ve yakınlaştırmada dokunulmaz. */
   const vv = window.visualViewport, ust = $('.ust');
   if (vv && dokunmatik) {
-    let kay = 0;
+    let kay = 0, bekle = 0;
     const bak = () => {
       const y = vv.scale > 1.01 || document.activeElement?.matches('input,select,textarea') ? 0 : sinirla(Math.round(vv.offsetTop), 0, 60);
       if (y !== kay) { kay = y; ust.style.top = y + 'px'; ust.style.setProperty('--kay', y + 'px'); }
     };
-    vv.addEventListener('scroll', bak); vv.addEventListener('resize', bak); addEventListener('scroll', bak, { passive: true });
+    // Kaydırma sürerken ölçüm yapılmaz, durunca bakılır.
+    const sonra = () => { clearTimeout(bekle); bekle = setTimeout(bak, 140); };
+    vv.addEventListener('scroll', sonra); vv.addEventListener('resize', sonra); addEventListener('scroll', sonra, { passive: true });
   }
+
+  /* ---------- Görseller ----------
+     Telefonda sıradaki fotoğraflar ekrana gelmeden iner ve arka planda çözülür, kaydırma onları beklemez. */
+  if (hafif) {
+    const g = new IntersectionObserver(l => { for (const { isIntersecting: a, target: r } of l) if (a) { g.unobserve(r); r.loading = 'eager'; r.decode().catch(() => { }); } }, { rootMargin: '150% 0px' });
+    for (const r of $$('main img[loading=lazy]')) g.observe(r);
+  }
+  for (const r of $$('.rehber')) r.addEventListener('scroll', () => r.nextElementSibling.style.setProperty('--k', 300 * r.scrollLeft / (r.scrollWidth - r.clientWidth || 1) + '%'), { passive: true });
 
   /* ---------- Telefon alt çubuğu ---------- */
   const hizli = $('.hizli'), sahne = $('#sahne');
@@ -75,11 +87,13 @@
   }
 
   /* ---------- Gece turu ----------
-     Okutma karesi, cihazın değdiği noktadan gece bahçesine açılır. Kaydırdıkça noktalar sırayla okutulur. */
+     Kaydırdıkça noktalar sırayla okutulur. Fareli bilgisayarda gece bahçesi cihazın değdiği noktadan açılır,
+     hafif yolda yumuşak geçişle gelir ve kamera noktadan noktaya CSS geçişiyle kayar. */
   for (const tur of $$('.tur.kayan')) {
     const kare = $('.tur-kare', tur), film = $('.tur-film', tur), gece = $('.gece', tur), resim = $('img', gece), kat = $('.noktalar', tur), noktalar = $$('.nokta', tur), satir = $$('.cizelge li', tur);
     const yer = noktalar.map(n => parseFloat(n.style.left) / 100), son = noktalar.length - 1;
-    let istek = 0, q = -1, zaman = 0, bas = 0, yol = 1, odak = [], ky = 0, cx = 0, cy = 0, uzak = 0, sonAdim = '';
+    tur.classList.toggle('hafif', hafif);
+    let istek = 0, q = -1, zaman = 0, bas = 0, yol = 1, odak = [], ky = 0, cx = 0, cy = 0, uzak = 0, sonAdim = '', sonKx = NaN;
     const olc = () => {
       const G = film.clientWidth, Y = film.clientHeight, o = Math.max(G / 1800, Y / 1016), gen = 1800 * o, yuk = 1016 * o, o1 = Math.max(G / 1500, Y / 1122);
       bas = tur.offsetTop; yol = tur.offsetHeight - kare.clientHeight;
@@ -88,20 +102,22 @@
       odak = yer.map(x => sinirla(x * gen - G * (G < 901 ? .5 : .62), 0, gen - G)); ky = (yuk - Y) / 2;
       cx = (G - 1500 * o1) * .72 + 1085 * o1; cy = (Y - 1122 * o1) * .45 + 490 * o1; // cihazın noktaya değdiği yer
       uzak = Math.hypot(Math.max(cx, G - cx), Math.max(cy, Y - cy));
-      q = -1; uyan();
+      q = -1; sonKx = NaN; uyan();
     };
     const ciz = z => {
       istek = 0;
       const h = sinirla((scrollY - bas) / yol), once = q;
-      q = q < 0 || dokunmatik || azHareket.matches || Math.abs(h - q) < .0005 ? h : q + (h - q) * (1 - Math.exp(-Math.min(64, z - zaman) / 60));
+      q = q < 0 || hafif || Math.abs(h - q) < .0005 ? h : q + (h - q) * (1 - Math.exp(-Math.min(64, z - zaman) / 60));
       zaman = z;
       if (q === once) return;
-      let t = sinirla((q - .16) / .2); if (azHareket.matches) t = +(q > .3);
-      gece.style.visibility = t > 0 ? 'visible' : 'hidden';
-      gece.style.clipPath = t > 0 && t < 1 ? `circle(${t * uzak}px at ${cx}px ${cy}px)` : 'none';
+      const t = hafif ? +(q > .22) : sinirla((q - .16) / .2);
+      if (!hafif) {
+        gece.style.visibility = t > 0 ? 'visible' : 'hidden';
+        gece.style.clipPath = t > 0 && t < 1 ? `circle(${t * uzak}px at ${cx}px ${cy}px)` : 'none';
+      }
       const adim = sinirla((q - .38) / .54) * noktalar.length, su = Math.min(son, Math.floor(adim)), ara = sinirla((adim - su) * 2.2 - 1.2);
-      const kx = odak[su] + (odak[Math.min(su + 1, son)] - odak[su]) * ara * ara * (3 - 2 * ara);
-      resim.style.transform = kat.style.transform = `translate3d(${-kx}px,${-ky}px,0)`;
+      const kx = odak[su] + (hafif ? 0 : (odak[Math.min(su + 1, son)] - odak[su]) * ara * ara * (3 - 2 * ara));
+      if (kx !== sonKx) { sonKx = kx; resim.style.transform = kat.style.transform = `translate3d(${-kx}px,${-ky}px,0)`; }
       // Sınıflar ve yazılar yalnızca yeni bir noktaya gelince değişir.
       const okunan = q > .38 ? Math.floor(adim + .75) : 0, durum = `${okunan} ${q > .36 ? su : -1} ${t > .5}`;
       if (durum !== sonAdim) {
@@ -125,9 +141,12 @@
   const test = $('#test');
   if (test) {
     const kutu = $('.test-kutu', test), ic = $('.test-ic', test), film = $('.test-film', test), iyi = $('.iyi', test), SORU = JSON.parse(kutu.dataset.sorular);
+    film.classList.toggle('hafif', hafif);
     let cevap = [];
     const isik = () => {
-      const G = film.clientWidth, Y = film.clientHeight, e = cevap.filter(x => x).length / SORU.length;
+      const e = cevap.filter(x => x).length / SORU.length;
+      if (hafif) { iyi.style.opacity = e; return; }
+      const G = film.clientWidth, Y = film.clientHeight;
       // Işık, görseldeki 2AS tabelasından büyür (stil.css: object-position 34% 50%).
       const o = Math.max(G / 2000, Y / 1129), x = (G - 2000 * o) * .34 + 546 * o, y = (Y - 1129 * o) * .5 + 444 * o;
       iyi.style.clipPath = `circle(${e * Math.hypot(Math.max(x, G - x), Math.max(y, Y - y)) * 1.02}px at ${x}px ${y}px)`;
