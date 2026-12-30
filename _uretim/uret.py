@@ -112,11 +112,12 @@ def kat(ad, sinif, ek=''):
 ref_adlar = ''.join(f'<li>{a}<span>{y}</span></li>' for l in REFERANS.values() for a, y, _ in l)
 ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum="Açılış sahnesi">
   <div class="kare">
-    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}<img class="araba" src="img/araba.webp" width="800" height="320" alt="" fetchpriority="high"><div class="golge"></div>{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}</div>
+    <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}<div class="golge"></div>{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}</div>
     <canvas class="tuval" aria-hidden="true"></canvas>
     <div class="soz"><h1><span class="s s1">Güvende misiniz?</span><span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda <br>biri var.</p></div>
     <div class="anlat"><p class="s s1">Kapı açık, park boş, yol kapalı. <b>Aşağı kaydırın</b></p><p class="s s2">Giren çıkan belli, ışık yanıyor.</p><p class="s s3">Çocuklar parkta, herkes güvende.</p></div>
   </div>
+  <div class="perde"></div>
   <div class="marka"><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik"><div class="yazi"><h2>18 yıllık tecrübe</h2><p>400'ün üzerinde görevli, Sincan'dan Çankaya'ya {TOPLAM} referans. Site kapısından makam korumasına kadar.</p><p class="dugmeler"><a class="dugme" href="teklif.html">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></p></div></div>
 </section>
 <section class="vitrin" data-bolum="Hizmet vitrini">

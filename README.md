@@ -7,7 +7,7 @@
 
 ## Düzen
 - `_uretim/icerik.py` metinler, `_uretim/uret.py` sayfa kalıpları. Metin değişince `python3 _uretim/uret.py` çalıştırılır; HTML sayfaları elle düzeltilmez.
-- `img/` görseller. Sonu `-k` olanlar telefon için küçük kopyadır (1080 piksel); görsel değişirse kopyası da yenilenir. `araba.webp` açılışta park yerine giren arabadır; `bahce-*` kareleri değişirse `sahne.js` başındaki konumlar da değişir.
+- `img/` görseller. Sonu `-k` olanlar telefon için küçük kopyadır (1080 piksel); görsel değişirse kopyası da yenilenir. `bahce-*` kareleri değişirse `sahne.js` başındaki YATAY ve DIKEY (tabeladaki logonun dört köşesi) yeniden ölçülür; üç kare birbirine hizalı olmalıdır.
 - `stil.css` görünüm, `sahne.js` ana sayfa açılışı, `site.js` menü, gece turu, test, referanslar ve formlar.
 - `ayar.js` çerez ve ölçüm ayarları. Numaralar boş, hiçbir takip kodu yüklenmez.
 - `_uretim/tek_dosya.py cikti.html` bütün siteyi tek dosyalık önizlemeye çevirir.

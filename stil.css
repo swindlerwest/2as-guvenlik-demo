@@ -12,8 +12,9 @@
 @supports (height:1lvh){:root{--cubuk:calc(100lvh - 100svh)}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--komur);scroll-behavior:smooth;scroll-padding-top:calc(var(--ust) + 16px);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--gun);color:var(--komur);font:18px/1.6 var(--govde);overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--ust) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--komur);color:var(--komur);font:18px/1.6 var(--govde);overflow-x:clip}
+main{background:var(--gun)}
 h1,h2,h3{font-family:var(--baslik);font-weight:600;line-height:1.04;margin:0;text-wrap:balance}
 h1{font-size:clamp(38px,5.6vw,92px);letter-spacing:-.03em}
 h2{font-size:clamp(34px,4.7vw,76px);letter-spacing:-.028em}
@@ -70,7 +71,6 @@ mark{white-space:nowrap;background:#ffe27a;color:var(--komur);padding:0 .3em}
 .js .kare{position:sticky;top:0}
 .film,.kat,.kat img,.golge,.tuval{position:absolute;inset:0;width:100%;height:100%}
 .kat img{object-fit:cover;object-position:20% 40%}
-.araba{position:absolute;left:0;top:0;width:800px;height:320px;max-width:none;transform-origin:0 0;visibility:hidden}
 .js .kat-kulube,.js .kat-sonra{visibility:hidden}
 .golge{background:radial-gradient(48% 60% at 30% 40%,rgba(12,16,24,.18),transparent 70%),radial-gradient(40% 55% at 78% 62%,rgba(12,16,24,.15),transparent 70%);pointer-events:none}
 .tuval{pointer-events:none;visibility:hidden}
@@ -88,9 +88,11 @@ mark{white-space:nowrap;background:#ffe27a;color:var(--komur);padding:0 .3em}
 .marka h2{margin-top:clamp(30px,5vh,56px);font-size:clamp(32px,4.1vw,66px)}
 .marka p{margin:18px auto 0;color:#d3d7dc;font-size:clamp(18px,1.4vw,21px);max-width:36em}
 .marka .dugmeler{justify-content:center}
-.js .marka{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden}
-.js .marka .yazi{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .6s var(--yay)}
-.js [data-asama="4"] .marka .yazi{opacity:1;transform:none}
+.js .marka{position:absolute;inset:0;z-index:4;background:none;visibility:hidden}
+.js .marka img{transform-origin:0 0}
+.js .perde{position:absolute;inset:0;z-index:3;background:var(--komur);opacity:0;visibility:hidden}
+.js .marka .yazi{opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .5s,transform .6s var(--yay),visibility 0s .5s}
+.js [data-asama="4"] .marka .yazi{opacity:1;visibility:inherit;transform:none;transition:opacity .5s,transform .6s var(--yay),visibility 0s}
 html:not(.js) .s1,html:not(.js) .s2{display:none}
 .js .soz h1 .s,.js .soz>p{position:absolute;left:0;right:0;top:0}
 .js .anlat .s{grid-area:1/1}
@@ -431,9 +433,10 @@ th,td{text-align:left;vertical-align:top;padding:13px 18px 13px 0;border-bottom:
   .gezin .dugme{flex:1}
 }
 @media (max-width:360px){.ust .tel{display:none}.menu-ac{margin-left:auto}}
+@media (min-aspect-ratio:3/2){.kat img{object-position:80% 40%}}
 @media (max-aspect-ratio:4/5){
   .kare{--soz:min(9.2vw,7.4vh,58px)}
-  .kat img{object-position:35% 60%}
+  .kat img{object-position:90% 60%}
   .kare::after{display:none}
   .soz{left:12px;right:12px;bottom:auto;top:calc(var(--ust) + 4vh);height:auto;text-align:center;font-size:var(--soz);line-height:1.06}
   [data-asama="3"] .soz,[data-asama="3"] .anlat p{color:var(--gece);text-shadow:0 0 30px rgba(255,255,255,.55)}
