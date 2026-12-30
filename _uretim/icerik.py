@@ -101,7 +101,7 @@ REFERANS = {
  'Yaşamkent': [('Cristal Tower','Yaşamkent','site'),('Barış Sitesi','Yaşamkent','site'),('Ametist Life','Yaşamkent','site'),('Yeni Atabilge Sitesi','Yaşamkent','site'),('Kozz Ankara Sitesi','Yaşamkent','site')],
  'Beytepe ve İncek': [('Acar Beytepe Evleri','Beytepe','site'),('Gökdemir Villaları','Beytepe','site'),('Enpark Sitesi','Beytepe','site'),('İncek Nuans Villaları','İncek','site')],
  'Kahramankazan': [('Yayla Kazan Merkez Fabrika','Saray, Kahramankazan','fabrika'),('Aksan Sanayi Sitesi','Saray, Kahramankazan','fabrika')],
- 'Diğer': [('Aksoy Vip Konutları','Pursaklar','site'),('Sevgi Anaokulu','Etlik','isyeri'),('Yıldız Sanayi Sitesi','Yenimahalle','fabrika'),('Ümit Kent Sitesi','Çankaya','site'),('Trend Life İş ve Yaşam Merkezi','Ankara','isyeri'),('Arnova Göksu Sitesi','Ankara','site'),('İstanbul Expres','Ankara','')],
+ 'Diğer ilçeler': [('Aksoy Vip Konutları','Pursaklar','site'),('Sevgi Anaokulu','Etlik','isyeri'),('Yıldız Sanayi Sitesi','Yenimahalle','fabrika'),('Ümit Kent Sitesi','Çankaya','site'),('Trend Life İş ve Yaşam Merkezi','Ankara','isyeri'),('Arnova Göksu Sitesi','Ankara','site'),('İstanbul Expres','Ankara','')],
 }
 REF_TUR = {'site-guvenligi':'site','fabrika-guvenligi':'fabrika','is-yeri-guvenligi':'isyeri'}
 

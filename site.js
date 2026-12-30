@@ -30,6 +30,19 @@
   });
   matchMedia('(min-width:1241px)').addEventListener('change', () => menuDurum(false));
 
+  /* ---------- iPhone üst menüsü ----------
+     Safari 26'da adres çubuğu açılırken sabit öğeler yaklaşık 24 piksel yukarıda kalıyor (WebKit 297779).
+     Kayma visualViewport.offsetTop ile görülür, menü o kadar aşağı alınır. Klavye açıkken ve yakınlaştırmada dokunulmaz. */
+  const vv = window.visualViewport, ust = $('.ust');
+  if (vv && dokunmatik) {
+    let kay = 0;
+    const bak = () => {
+      const y = vv.scale > 1.01 || document.activeElement?.matches('input,select,textarea') ? 0 : sinirla(Math.round(vv.offsetTop), 0, 60);
+      if (y !== kay) { kay = y; ust.style.top = y + 'px'; ust.style.setProperty('--kay', y + 'px'); }
+    };
+    vv.addEventListener('scroll', bak); vv.addEventListener('resize', bak); addEventListener('scroll', bak, { passive: true });
+  }
+
   /* ---------- Telefon alt çubuğu ---------- */
   const hizli = $('.hizli'), sahne = $('#sahne');
   let esik = 0, hizliAcik = false;

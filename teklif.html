@@ -14,7 +14,7 @@
 <meta property="og:image" content="img/paylasim.jpg"><!-- Yayında tam adres yazılacak -->
 <link rel="icon" href="img/simge.svg?v=562136" type="image/svg+xml">
 <link rel="preload" href="font/saira-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=5e272b">
+<link rel="stylesheet" href="stil.css?v=c03edd">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -30,7 +30,7 @@
 </header>
 <main id="icerik">
 <section class="bolum" style="padding-top:calc(var(--ust) + 72px)" data-bolum="Teklif formu"><h1 style="margin-bottom:clamp(32px,4vw,60px)">Teklif alın</h1>
-<form class="sihirbaz" id="teklif-formu" data-wa="Merhaba, web sitenizden yazıyorum. Teklif almak istiyorum." data-olay="teklif formu" novalidate>
+<form class="sihirbaz levha" id="teklif-formu" data-wa="Merhaba, web sitenizden yazıyorum. Teklif almak istiyorum." data-olay="teklif formu" novalidate>
 <ol class="adimlar" aria-label="Adımlar"><li aria-current="step">Yer</li><li>Saatler</li><li>Ayrıntı</li><li>Gönder</li></ol>
 <fieldset class="simdi"><legend tabindex="-1">Neyi koruyalım?</legend><div class="secenekler"><label><input type="radio" name="tur" value="Site veya apartman" data-id="site-guvenligi" data-ad="Korunacak yer" required>Site veya apartman</label><label><input type="radio" name="tur" value="Fabrika veya OSB" data-id="fabrika-guvenligi" data-ad="Korunacak yer" required>Fabrika veya OSB</label><label><input type="radio" name="tur" value="Plaza veya iş yeri" data-id="is-yeri-guvenligi" data-ad="Korunacak yer" required>Plaza veya iş yeri</label><label><input type="radio" name="tur" value="Etkinlik" data-id="etkinlik-guvenligi" data-ad="Korunacak yer" required>Etkinlik</label><label><input type="radio" name="tur" value="VIP veya makam koruması" data-id="vip-makam-korumasi" data-ad="Korunacak yer" required>VIP veya makam koruması</label><label><input type="radio" name="tur" value="Alarm izleme" data-id="alarm-izleme" data-ad="Korunacak yer" required>Alarm izleme</label><label><input type="radio" name="tur" value="Güvenlik danışmanlığı" data-id="danismanlik" data-ad="Korunacak yer" required>Güvenlik danışmanlığı</label><label><input type="radio" name="tur" value="Temizlik" data-id="temizlik" data-ad="Korunacak yer" required>Temizlik</label></div></fieldset>
 <fieldset><legend tabindex="-1">Hangi gün ve saatlerde?</legend><div class="plan"><div class="sol">
@@ -40,10 +40,10 @@
   <input type="hidden" id="plan-ozet" data-ad="Saatler"></div>
   <div><div class="hafta" aria-hidden="true"><span>Pzt</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Sal</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Çar</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Per</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Cum</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Cmt</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Paz</span><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="saat"><b>00</b><b>06</b><b>12</b><b>18</b><b>24</b></span></div><output for="bas son nokta" id="plan-sonuc"></output></div></div></fieldset>
 <fieldset><legend tabindex="-1">Yerinizi anlatın</legend><div class="izgara"><label class="alan" for="yer">İlçe veya semt<input id="yer" name="yer" data-ad="İlçe veya semt" required autocomplete="address-level2" placeholder="Örneğin Eryaman"></label><label class="alan" for="basla">Ne zaman başlasın?<select id="basla" name="basla" data-ad="Başlangıç"><option>Karar vermedim</option><option>Hemen</option><option>Bu ay içinde</option><option>Önümüzdeki aylarda</option></select></label><label class="alan genis" for="not">Eklemek istediğiniz (isteğe bağlı)<textarea id="not" name="not" rows="3" data-ad="Not" placeholder="Daire sayısı, tur noktası, etkinlik tarihi gibi"></textarea></label></div></fieldset>
-<fieldset><legend tabindex="-1">Kime dönüş yapalım?</legend><div class="izgara"><label class="alan" for="ad">Adınız<input id="ad" name="ad" data-ad="İsim" required autocomplete="name"></label><div class="bariyer" aria-hidden="true"><i></i><b></b></div><p class="genis kvkk">Yazdıklarınız yalnızca teklif hazırlamak için kullanılır ve WhatsApp üzerinden iletilir. <a href="kvkk.html">KVKK aydınlatma metni</a></p><div class="hazir genis" role="status" hidden><p><strong>Mesajınız hazır.</strong> WhatsApp kendiliğinden açılmadıysa düğmeye basın, sonra WhatsApp’ta gönderin.</p><p class="onizleme"></p><a class="dugme koyu wa" href="https://wa.me/905332496306" target="_blank" rel="noopener">WhatsApp’ı aç</a></div></div></fieldset>
-<div class="gezin"><button class="dugme cizgili onceki" type="button" hidden>Geri</button><button class="dugme koyu sonraki-adim" type="button">Devam</button><button class="dugme koyu gonder" type="submit">Mesajı WhatsApp’ta aç</button></div><noscript><p>Form için tarayıcınızda JavaScript açık olmalı. Dilerseniz <a href="tel:+903122766661">0312 276 66 61</a> numarasından arayın.</p></noscript>
+<fieldset><legend tabindex="-1">Kime dönüş yapalım?</legend><div class="izgara"><label class="alan" for="ad">Adınız<input id="ad" name="ad" data-ad="İsim" required autocomplete="name"></label><div class="bariyer" aria-hidden="true"><i></i><b></b></div><p class="genis kvkk">Yazdıklarınız yalnızca teklif hazırlamak için kullanılır ve WhatsApp üzerinden iletilir. <a href="kvkk.html">KVKK aydınlatma metni</a></p><div class="hazir genis" role="status" hidden><p><strong>Mesajınız hazır.</strong> WhatsApp kendiliğinden açılmadıysa düğmeye basın, sonra WhatsApp’ta gönderin.</p><p class="onizleme"></p><a class="dugme wa" href="https://wa.me/905332496306" target="_blank" rel="noopener">WhatsApp’ı aç</a></div></div></fieldset>
+<div class="gezin"><button class="dugme cizgili onceki" type="button" hidden>Geri</button><button class="dugme sonraki-adim" type="button">Devam</button><button class="dugme gonder" type="submit">Mesajı WhatsApp’ta aç</button></div><noscript><p>Form için tarayıcınızda JavaScript açık olmalı. Dilerseniz <a href="tel:+903122766661">0312 276 66 61</a> numarasından arayın.</p></noscript>
 </form></section>
-<section class="bolum gok-zemin ikili" data-bolum="Telefon"><h2>Konuşmak daha mı kolay?</h2><div><p class="giris"><a href="tel:+903122766661">0312 276 66 61</a></p><p class="durum" data-durum>Pazartesi-Cumartesi 09.00-18.00</p></div></section>
+<section class="bolum bronz-zemin ikili" data-bolum="Telefon"><h2>Konuşmak daha mı kolay?</h2><div><p class="giris"><a href="tel:+903122766661">0312 276 66 61</a></p><p class="durum" data-durum>Pazartesi-Cumartesi 09.00-18.00</p></div></section>
 </main>
 <footer class="alt-bilgi" data-bolum="Alt bilgi">
   <div class="sutun">
@@ -65,6 +65,6 @@
 <script src="ayar.js?v=85e999"></script>
 <script src="fiup-olcum.js?v=b314b8"></script>
 
-<script src="site.js?v=cc0684"></script>
+<script src="site.js?v=a8fe5f"></script>
 </body>
 </html>
