@@ -1,11 +1,12 @@
 """2AS Güvenlik sitesinin metinleri. Metin değişince: python3 _uretim/uret.py"""
-B = '<mark>firmadan bekleniyor</mark>'
+UNVAN = '2 As Özel Güvenlik ve Koruma Hizmetleri Limited Şirketi'   # Ankara Ticaret Odası üye listesi, 31.12.2026
+SICIL = 'Ankara Ticaret Sicili 430969'
 
 HIZMET = [
  dict(id='site-guvenligi', kisa='Site ve apartman', tur='Site veya apartman', img='bahce-sonra', gen='2000', yuk='1129', konum='40% 50%',
   ozet='Kapıda tanıdık bir yüz, otoparkta düzen, gece bahçede devriye.',
   baslik='Site ve apartman güvenliği',
-  meta='Ankara ve Sincan’da site güvenliği: giriş kontrolü, otopark düzeni, gece devriyesi ve tur kontrolü. 2AS Güvenlik, 18 yıllık tecrübe.',
+  meta='Ankara ve Sincan’da site güvenliği: giriş kontrolü, otopark düzeni, gece devriyesi ve tur kontrolü. 2AS Güvenlik.',
   alt='Sabah güneşinde modern bir sitenin araç girişi: 2AS kulübesi, el sallayan görevli, parkta oynayan çocuklar ve düzgün park edilmiş araçlar',
   giris='Çocuklar parktayken kapıda, siz uyurken bahçede biri olsun. Sitenizin giriş sayısına, otoparkına ve saatlerine göre kadro kurarız.',
   isler=[('Giriş kontrolü','Ziyaretçiyi, kuryeyi ve ustayı kaydeder, sakine haber verir.'),

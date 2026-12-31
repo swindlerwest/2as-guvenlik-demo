@@ -1,4 +1,4 @@
-# 2AS Güvenlik web sitesi (taslak)
+# 2AS Güvenlik web sitesi
 
 - **Kök klasör:** premium sürüm (30.12.2026). 18 sayfa.
 - **`surum-1/`:** ilk taslak. Olduğu gibi korunur, değiştirilmez.
@@ -14,11 +14,15 @@
 - `ayar.js` çerez ve ölçüm ayarları. Numaralar boş, hiçbir takip kodu yüklenmez.
 - `_uretim/tek_dosya.py cikti.html` bütün siteyi tek dosyalık önizlemeye çevirir.
 
-## Yayından önce
-- Sarı işaretli bilgiler firmadan alınacak: unvan, vergi veya MERSİS no, sorumlu kişi, faaliyet izni no, e-posta, saklama süreleri, barındırma.
-- Tur kontrolü ("tom"): kullanılan cihaz ve rapor biçimi firmaya sorulacak. Gece turu kaydı örnektir.
-- Hizmet açıklamaları, 18 yıl, 400'ün üzerinde görevli ve eğitmen bilgisi firmaya onaylatılacak.
-- `noindex` satırı kaldırılacak, `ayar.js` içindeki `onizleme` satırı silinecek, `og:image` tam adresle yazılacak.
-- Fotoğraflar yapay zekâ ile hazırlandı, sitede yazılı. Firmanın gerçek fotoğrafları gelirse değiştirilecek.
+## Yayın (31.12.2026)
+- Canlı adres https://2asguvenlik.com . Cloudflare Pages bu deponun `yayin` dalını yayınlar; `main` yalnızca kaynak ve önizlemedir (noindex).
+- Güncelleme: metni düzelt, `python3 _uretim/uret.py`, `python3 _uretim/yayin.py <yayin dalının klasörü>`, sonra iki dalı da gönder. `yayin` dalındaki dosyalar elle düzeltilmez.
+- Ölçüm numarası `ayar.js` içine yazılınca izin penceresi kendiliğinden gelir; aynı anda `_uretim/cerez-metin.html` güncellenir.
+
+## Firmadan beklenen
+- E-posta veya KEP adresi, sorumlu kişi, faaliyet izni no, saklama süreleri, tur kontrol cihazı ve rapor biçimi. Yanıt gelene kadar bu satırlar sitede yok.
+- Kuruluş yılı, görevli sayısı ve eğitmen bilgisi teyit edilmeden siteye yazılmaz.
+- Unvan ve sicil no Ankara Ticaret Odası'nın üye listesinden alındı.
+- WhatsApp numarası (0312 276 66 61) firmanın kendi paylaşımından alındı.
 
 Yazı tipleri: Saira ve Hanken Grotesk (SIL OFL, lisanslar `font/` içinde).
