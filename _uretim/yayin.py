@@ -34,10 +34,11 @@ for f in sayfa:
 gir = [f for f in sayfa if f != '404.html']
 open(os.path.join(CIK, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{adres(f)}</loc><lastmod>{TARIH}</lastmod></url>\n' for f in sorted(gir, key=lambda f: (f != 'index.html', f))) + '</urlset>\n')
 open(os.path.join(CIK, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-# Arama motoru doğrulama dosyaları: silinirse Google ve Yandex kaydı düşer. .html adresi 200 dönsün diye _redirects'te iç yönlendirme var.
+# Arama motoru doğrulama dosyaları: silinirse Google, Bing ve Yandex kaydı düşer. .html adresi 200 dönsün diye _redirects'te iç yönlendirme var.
 GOOGLE, YANDEX, INDEXNOW = 'google9e30252ee1e8f24f', 'yandex_8997d3b9acf0725d', 'c98d098e3a424db78a6ba933e15ff7e1'
 open(os.path.join(CIK, GOOGLE + '.html'), 'w').write(f'google-site-verification: {GOOGLE}.html')
 open(os.path.join(CIK, YANDEX + '.html'), 'w').write(f'<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: {YANDEX[7:]}</body>\n</html>\n')
+open(os.path.join(CIK, 'BingSiteAuth.xml'), 'w').write('<?xml version="1.0"?>\n<users>\n\t<user>A2FDC841673E2361A236C4ED6F088065</user>\n</users>\n')
 open(os.path.join(CIK, INDEXNOW + '.txt'), 'w').write(INDEXNOW)
 open(os.path.join(CIK, '_redirects'), 'w').write('/career.html /kariyer 301\n/career /kariyer 301\n'   # eski sitenin iş başvurusu sayfası
     + ''.join(f'/{d}.html /{d} 200\n' for d in (GOOGLE, YANDEX)))

@@ -16,7 +16,7 @@
 
 ## Yayın (31.12.2026)
 - Canlı adres https://2asguvenlik.com . Cloudflare Pages projesi `2as-guvenlik`, zip ile elle yüklenir (depo bağlı değil). `yayin` dalı canlıdaki sürümün kopyasıdır; `main` kaynak ve önizlemedir (noindex).
-- Güncelleme: metni düzelt, `python3 _uretim/uret.py`, `python3 _uretim/yayin.py <yayin dalının klasörü>`, iki dalı gönder, sonra `yayin` klasörünün içini zip yapıp Cloudflare'de Create deployment ile yükle. `yayin` dalındaki dosyalar elle düzeltilmez. Google ve Yandex doğrulama dosyaları ile IndexNow anahtarı `yayin.py` içinde üretilir, silinmez.
+- Güncelleme: metni düzelt, `python3 _uretim/uret.py`, `python3 _uretim/yayin.py <yayin dalının klasörü>`, iki dalı gönder, sonra `yayin` klasörünün içini zip yapıp Cloudflare'de Create deployment ile yükle. `yayin` dalındaki dosyalar elle düzeltilmez. Google, Bing ve Yandex doğrulama dosyaları ile IndexNow anahtarı `yayin.py` içinde üretilir, silinmez.
 - Ölçüm numarası `ayar.js` içine yazılınca izin penceresi kendiliğinden gelir; aynı anda `_uretim/cerez-metin.html` güncellenir.
 
 ## Firmadan beklenen
