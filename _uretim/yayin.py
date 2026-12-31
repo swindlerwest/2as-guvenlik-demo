@@ -1,5 +1,6 @@
 """Canlı siteyi (2asguvenlik.com) hazırlar. Çalıştırma: python3 _uretim/yayin.py cikti-klasoru
-Önce uret.py çalışmış olmalı. Çıktı, deponun `yayin` dalına konur; Cloudflare Pages o dalı yayınlar."""
+Önce uret.py çalışmış olmalı. Çıktı, deponun `yayin` dalına konur ve Cloudflare Pages `2as-guvenlik` projesine
+zip olarak elle yüklenir (Create deployment); dala göndermek tek başına siteyi değiştirmez."""
 import os, re, shutil, sys
 KOK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 CIK = os.path.abspath(sys.argv[1]); SITE = 'https://2asguvenlik.com'; TARIH = '2026-12-31'
@@ -33,7 +34,13 @@ for f in sayfa:
 gir = [f for f in sayfa if f != '404.html']
 open(os.path.join(CIK, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{adres(f)}</loc><lastmod>{TARIH}</lastmod></url>\n' for f in sorted(gir, key=lambda f: (f != 'index.html', f))) + '</urlset>\n')
 open(os.path.join(CIK, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-open(os.path.join(CIK, '_redirects'), 'w').write('/career.html /kariyer 301\n/career /kariyer 301\n')   # eski sitenin iş başvurusu sayfası
+# Arama motoru doğrulama dosyaları: silinirse Google ve Yandex kaydı düşer. .html adresi 200 dönsün diye _redirects'te iç yönlendirme var.
+GOOGLE, YANDEX, INDEXNOW = 'google9e30252ee1e8f24f', 'yandex_8997d3b9acf0725d', 'c98d098e3a424db78a6ba933e15ff7e1'
+open(os.path.join(CIK, GOOGLE + '.html'), 'w').write(f'google-site-verification: {GOOGLE}.html')
+open(os.path.join(CIK, YANDEX + '.html'), 'w').write(f'<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: {YANDEX[7:]}</body>\n</html>\n')
+open(os.path.join(CIK, INDEXNOW + '.txt'), 'w').write(INDEXNOW)
+open(os.path.join(CIK, '_redirects'), 'w').write('/career.html /kariyer 301\n/career /kariyer 301\n'   # eski sitenin iş başvurusu sayfası
+    + ''.join(f'/{d}.html /{d} 200\n' for d in (GOOGLE, YANDEX)))
 open(os.path.join(CIK, '_headers'), 'w').write('''/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
