@@ -6,7 +6,7 @@
   const dokunmatik = matchMedia('(pointer: coarse)').matches;
   // Hafif yol: telefonda kaydırma yalnızca adımı seçer, hareketi stil.css'teki geçişler yapar. Kaydırırken kare kare çizim yoktur.
   const hafif = matchMedia('(pointer: coarse), (max-width: 900px), (prefers-reduced-motion: reduce)').matches;
-  const WA = 'https://wa.me/905332496306?text=';
+  const WA = 'https://wa.me/903122766661?text=';
   const yap = (ad, metin, sinif) => { const e = document.createElement(ad); if (metin) e.textContent = metin; if (sinif) e.className = sinif; return e; };
   const dugme = (metin, tikla, sinif) => { const b = yap('button', metin, sinif); b.type = 'button'; b.addEventListener('click', () => tikla(b)); return b; };
 
