@@ -4,7 +4,11 @@ import functools, hashlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from icerik import UNVAN, SICIL, HIZMET, REFERANS, REF_TUR, TEST, SSS
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-TEL, WA = '<a href="tel:+903122766661">0312 276 66 61</a>', 'https://wa.me/903122766661'
+# Telefon 0538 232 22 49 (Furkan, 02.01.2027). WhatsApp numarası ayrı; değişirse site.js içindeki WA satırı da değişir.
+TEL, WA_YAZI = '<a href="tel:+905382322249">0538 232 22 49</a>', '0312 276 66 61'
+WA = 'https://wa.me/9' + WA_YAZI.replace(' ', '')
+HAT = f'{TEL}<br>Telefon ve WhatsApp' if WA_YAZI in TEL else f'Telefon: {TEL}<br>WhatsApp: <a href="{WA}" target="_blank" rel="noopener">{WA_YAZI}</a>'
+assert f"'{WA}?text='" in open(os.path.join(KOK, 'site.js'), encoding='utf-8').read()
 # Ölçüm numarası yoksa sorulacak izin de yoktur; numara girilince bağlantı gelir.
 OLCUM = re.search(r"(ga4|clarity|metaPixel|googleAds): '[^']+'", open(os.path.join(KOK, 'ayar.js'), encoding='utf-8').read())
 CEREZ_AYAR = '<a href="#" data-cerez-ayarlari>Çerez ayarları</a>' if OLCUM else ''
@@ -26,7 +30,7 @@ def ust(aktif, seffaf):
   <nav id="menu" aria-label="Ana menü"><ul>
     <li><button class="ac-hizmet" type="button" aria-expanded="false" aria-controls="hizmet-menu">Hizmetler</button><div class="alt-menu" id="hizmet-menu">{hiz}</div></li>{m}
   </ul></nav>
-  <a class="tel" href="tel:+903122766661">0312 276 66 61</a>
+  <a class="tel" href="tel:+905382322249">0538 232 22 49</a>
   <a class="dugme" href="teklif.html">Teklif alın</a>
   <button class="menu-ac" type="button" aria-expanded="false" aria-controls="menu">Menü</button>
 </header>'''
@@ -35,7 +39,7 @@ ALT = f'''<footer class="alt-bilgi" data-bolum="Alt bilgi">
   <div class="sutun">
     <div><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik" loading="lazy">
       <p>Atatürk Mah. Korkmaz Sk. No: 32/2<br>06936 Sincan, Ankara</p>
-      <p><a href="tel:+903122766661">0312 276 66 61</a></p>
+      <p><a href="tel:+905382322249">0538 232 22 49</a></p>
       <p class="durum" data-durum>Pazartesi-Cumartesi 09.00-18.00</p></div>
     <div><h2>Hizmetler</h2><ul>{''.join(f'<li><a href="{h["id"]}.html">{h["kisa"]}</a></li>' for h in HIZMET)}</ul></div>
     <div><h2>2AS</h2><ul><li><a href="tur-kontrolu.html">Tur kontrolü</a></li><li><a href="egitim.html">Eğitim</a></li><li><a href="egitim.html#haklar">Haklarınız</a></li><li><a href="referanslar.html">Referanslar</a></li><li><a href="kurumsal.html">Kurumsal</a></li><li><a href="kariyer.html">Kariyer</a></li></ul></div>
@@ -47,7 +51,7 @@ ALT = f'''<footer class="alt-bilgi" data-bolum="Alt bilgi">
     <p>{UNVAN}, {SICIL}</p><!-- onizleme --><p>Bu sayfa önizlemedir. Yayındaki site: 2asguvenlik.com</p><!-- /onizleme -->
   </div>
 </footer>
-<div class="hizli" data-bolum="Telefon alt çubuğu"><a href="tel:+903122766661">Ara</a><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a><a href="teklif.html">Teklif alın</a></div>'''
+<div class="hizli" data-bolum="Telefon alt çubuğu"><a href="tel:+905382322249">Ara</a><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a><a href="teklif.html">Teklif alın</a></div>'''
 
 def yaz(dosya, baslik, aciklama, govde, aktif='', seffaf=False, ld=None, sahne=False, gorsel='paylasim.jpg'):
     ld = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
@@ -98,7 +102,7 @@ def rehber(tur=''):
     g = [(b, l) for b, l in g if l]
     return f'''<div class="rehber-kutu"><div class="levha rehber" tabindex="0" role="group" aria-label="Semtlere göre referanslar" style="--n:{min(len(g), 4)}">{''.join(f'<div><h3>{b}</h3><ul>{"".join(f"<li>{a}</li>" for a in l)}</ul></div>' for b, l in g)}</div><i class="yol" aria-hidden="true"></i></div>'''
 def kapanis(baslik='Kapınızı konuşalım', metin='Yeri, saatleri ve ihtiyacı yazın. Size uygun kadroyu ve teklifi hazırlayalım.', tur=''):
-    return f'''<section class="bolum altin-zemin kapanis" data-bolum="Kapanış çağrısı"><h2>{baslik}</h2><div><p class="giris">{metin}</p><div class="dugmeler"><a class="dugme koyu" href="teklif.html{'#' + tur if tur else ''}">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></div></div></section>'''
+    return f'''<section class="bolum altin-zemin kapanis" data-bolum="Kapanış çağrısı"><h2>{baslik}</h2><div><p class="giris">{metin}</p><div class="dugmeler"><a class="dugme koyu" href="teklif.html{'#' + tur if tur else ''}">Teklif alın</a><a class="dugme cizgili" href="tel:+905382322249">0538 232 22 49</a></div></div></section>'''
 
 TUR_NOKTA = [('Kulübe', 42.6, 51), ('Havuz başı', 51, 57.5), ('Oyun alanı', 63.4, 52.5), ('Bahçe yolu', 50.4, 67.4), ('Otopark', 81.5, 63), ('B blok girişi', 91.4, 50)]
 def tur_bolumu(link=True):
@@ -122,11 +126,11 @@ ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum
   <div class="kare">
     <div class="film" aria-hidden="true">{kat('once', 'kat-once', 'fetchpriority="high"')}{kat('kulube', 'kat-kulube', 'fetchpriority="low"')}{kat('sonra', 'kat-sonra', 'fetchpriority="low"')}<div class="isik"></div><img class="net" src="img/logo-net.webp" width="1204" height="356" alt="" fetchpriority="low"></div>
     <canvas class="tuval" aria-hidden="true"></canvas>
-    <div class="soz"><h1><span class="s s1">Güvende misiniz?</span><span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda <br>biri var.</p></div>
+    <div class="soz"><h1><span class="s s1">Güvende misiniz?</span> <span class="s s3">2AS Güvenlik <br>ile evet.</span></h1><p class="s s2">Artık kapıda <br>biri var.</p></div>
     <div class="anlat"><p class="s s1">Kapı açık, park boş, yol kapalı. <b>Aşağı kaydırın</b></p><p class="s s2">Giren çıkan belli, ışık yanıyor.</p><p class="s s3">Çocuklar parkta, herkes güvende.</p></div>
   </div>
   <div class="perde"></div>
-  <div class="marka"><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik"><div class="yazi"><h2>Ankara’da {TOPLAM} referans</h2><p>Sincan'dan Çankaya'ya, site kapısından makam korumasına kadar. Özel eğitimli görevli, kayıtlı tur.</p><p class="dugmeler"><a class="dugme" href="teklif.html">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></p></div></div>
+  <div class="marka"><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik"><div class="yazi"><h2>Ankara’da {TOPLAM} referans</h2><p>Sincan'dan Çankaya'ya, site kapısından makam korumasına kadar. Özel eğitimli görevli, kayıtlı tur.</p><p class="dugmeler"><a class="dugme" href="teklif.html">Teklif alın</a><a class="dugme cizgili" href="tel:+905382322249">0538 232 22 49</a></p></div></div>
 </section>
 <section class="vitrin" data-bolum="Hizmet vitrini">
   <div class="liste"><h2>Neyi koruyalım?</h2><ul>{''.join(f'<li{" class=secili" if i == 0 else ""}><a href="{h["id"]}.html"><img src="img/{h["img"]}-kart.webp" width="900" height="1000" alt="" loading="lazy" decoding="async"><b>{h["kisa"]}</b><span><i>{h["ozet"]}</i></span></a></li>' for i, h in enumerate(HIZMET))}</ul></div>
@@ -151,7 +155,7 @@ ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum
 <section class="bolum bronz-zemin" data-bolum="Referanslar"><h2 class="tabela">Kapısında görev yaptığımız {TOPLAM} yer</h2>{rehber()}<p class="dugmeler"><a class="dugme" href="referanslar.html">Bölgeye göre bakın</a></p></section>
 {sorular(SSS)}
 {kapanis()}'''
-FIRMA = {'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': '2AS Güvenlik', 'url': 'https://2asguvenlik.com/', 'legalName': UNVAN, 'telephone': '+903122766661', 'image': 'https://2asguvenlik.com/img/paylasim.jpg', 'logo': 'https://2asguvenlik.com/img/simge-512.png', 'address': {'@type': 'PostalAddress', 'streetAddress': 'Atatürk Mah. Korkmaz Sk. No: 32/2', 'postalCode': '06936', 'addressLocality': 'Sincan', 'addressRegion': 'Ankara', 'addressCountry': 'TR'}, 'openingHours': 'Mo-Sa 09:00-18:00', 'areaServed': 'Ankara'}
+FIRMA = {'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': '2AS Güvenlik', 'url': 'https://2asguvenlik.com/', 'legalName': UNVAN, 'telephone': '+905382322249', 'image': 'https://2asguvenlik.com/img/paylasim.jpg', 'logo': 'https://2asguvenlik.com/img/simge-512.png', 'address': {'@type': 'PostalAddress', 'streetAddress': 'Atatürk Mah. Korkmaz Sk. No: 32/2', 'postalCode': '06936', 'addressLocality': 'Sincan', 'addressRegion': 'Ankara', 'addressCountry': 'TR'}, 'openingHours': 'Mo-Sa 09:00-18:00', 'areaServed': 'Ankara'}
 yaz('index.html', 'Sincan Özel Güvenlik Şirketi, Ankara | 2AS Güvenlik', 'Site, fabrika ve etkinlikler için özel güvenlik, VIP ve makam koruması, tur kontrol sistemi ve alarm izleme. Sincan merkezli, Ankara geneli.', ana, seffaf=True, ld=[FIRMA, faq(SSS)], sahne=True)
 
 # ---------------- Hizmet sayfaları ----------------
@@ -160,7 +164,7 @@ def kapak(h1, giris, gorsel='', ek='', duz=False):
     return f'<header class="kapak koyu-zemin"><div class="kapak-resim">{gorsel}</div><div class="plaka"><h1>{h1}</h1><p class="giris">{giris}</p>{ek}</div></header>'
 for i, h in enumerate(HIZMET):
     n = HIZMET[(i + 1) % len(HIZMET)]
-    g = kapak(h['baslik'], h['giris'], img(h['img'], h['alt'], h['gen'], h['yuk'], h['konum'], 'fetchpriority="high"'), f'<div class="dugmeler"><a class="dugme" href="teklif.html#{h["id"]}">Teklif alın</a><a class="dugme cizgili" href="tel:+903122766661">0312 276 66 61</a></div>')
+    g = kapak(h['baslik'], h['giris'], img(h['img'], h['alt'], h['gen'], h['yuk'], h['konum'], 'fetchpriority="high"'), f'<div class="dugmeler"><a class="dugme" href="teklif.html#{h["id"]}">Teklif alın</a><a class="dugme cizgili" href="tel:+905382322249">0538 232 22 49</a></div>')
     g += f'''
 <section class="bolum ikili dar-sol" data-bolum="Görevler"><h2>Görevli burada ne yapar?</h2><div class="maddeler iki levha">{''.join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a, b in h['isler'])}</div></section>
 <section class="bolum koyu-zemin" data-bolum="Örnek gün"><h2>{h['gun']}</h2><ol class="gun" tabindex="0" aria-label="{h['gun']}, örnek akış">{''.join(f'<li><b>{a}</b><p>{b}</p></li>' for a, b in h['akis'])}</ol><p class="kucuk">Örnek akıştır, saatler ve görevler size göre planlanır.</p></section>
@@ -168,7 +172,7 @@ for i, h in enumerate(HIZMET):
 {sorular(h['sss'])}
 {kapanis(tur=h['id'])}
 <a class="sonraki" href="{n['id']}.html"><span><small>Sıradaki hizmet</small><b>{n['kisa']}</b></span><i>{img(n['img'], '', n['gen'], n['yuk'], n['konum'])}</i></a>'''
-    yaz(h['id'] + '.html', f'{h["baslik"]}, Ankara | 2AS Güvenlik', h['meta'], g, ld=[{'@context': 'https://schema.org', '@type': 'Service', 'name': h['baslik'], 'areaServed': 'Ankara', 'provider': {'@type': 'LocalBusiness', 'name': '2AS Güvenlik', 'telephone': '+903122766661'}}, faq(h['sss'])], gorsel=h['img'] + '.webp')
+    yaz(h['id'] + '.html', f'{h["baslik"]}, Ankara | 2AS Güvenlik', h['meta'], g, ld=[{'@context': 'https://schema.org', '@type': 'Service', 'name': h['baslik'], 'areaServed': 'Ankara', 'provider': {'@type': 'LocalBusiness', 'name': '2AS Güvenlik', 'telephone': '+905382322249'}}, faq(h['sss'])], gorsel=h['img'] + '.webp')
 
 # ---------------- Tur kontrolü (tom) ----------------
 TS = [('Tom nedir?', 'Tur kontrol sisteminin sahadaki kısa adıdır. Görevli dolaşırken kontrol noktalarına cihaz okutur, böylece turun yapıldığı kayda geçer.'),
@@ -234,11 +238,11 @@ tf = f'''<section class="bolum" style="padding-top:calc(var(--ust) + 72px)" data
 <section class="bolum bronz-zemin ikili" data-bolum="Telefon"><h2>Konuşmak daha mı kolay?</h2><div><p class="giris">{TEL}</p><p class="durum" data-durum>Pazartesi-Cumartesi 09.00-18.00</p></div></section>'''
 yaz('teklif.html', 'Güvenlik Teklifi Alın | 2AS Güvenlik', 'Yeri, saatleri ve ihtiyacı seçin, kaç görevli gerektiğini görün, mesajınız WhatsApp’ta hazır açılsın.', tf, 'teklif')
 
-il = f'''<header class="kapak duz koyu-zemin"><h1>İletişim</h1><p class="giris"><a href="tel:+903122766661">0312 276 66 61</a><br>Telefon ve WhatsApp</p><p class="durum" data-durum style="margin-top:22px">Pazartesi-Cumartesi 09.00-18.00</p><div class="dugmeler"><a class="dugme" href="{WA}" target="_blank" rel="noopener">WhatsApp'tan yazın</a><a class="dugme cizgili" href="https://www.google.com/maps/search/?api=1&amp;query=Atat%C3%BCrk+Mah.+Korkmaz+Sk.+No%3A32%2F2+Sincan+Ankara" target="_blank" rel="noopener">Yol tarifi alın</a></div></header>
+il = f'''<header class="kapak duz koyu-zemin"><h1>İletişim</h1><p class="giris">{HAT}</p><p class="durum" data-durum style="margin-top:22px">Pazartesi-Cumartesi 09.00-18.00</p><div class="dugmeler"><a class="dugme" href="{WA}" target="_blank" rel="noopener">WhatsApp'tan yazın</a><a class="dugme cizgili" href="https://www.google.com/maps/search/?api=1&amp;query=Atat%C3%BCrk+Mah.+Korkmaz+Sk.+No%3A32%2F2+Sincan+Ankara" target="_blank" rel="noopener">Yol tarifi alın</a></div></header>
 <section class="bolum ikili dar-sol" data-bolum="Mesaj formu"><div><h2>Bize yazın</h2><p style="margin-top:20px">Müşterimizseniz talebinizi veya şikâyetinizi buradan iletin. Teklif için <a href="teklif.html">teklif sayfasını</a> kullanın.</p></div>
 <form class="levha" data-wa="Merhaba, web sitenizden yazıyorum." data-olay="iletişim formu">{alan('konu', 'Konu', sec('konu', 'Konu', ['Mevcut müşteri talebi', 'Şikâyet', 'Ek görevli isteği', 'Diğer'], True))}{alan('iyer', 'Site veya firma adı (isteğe bağlı)', gir('iyer', 'Site veya firma', 'autocomplete="organization"'))}{alan('iad', 'Adınız', gir('iad', 'İsim', 'required autocomplete="name"'), True)}{alan('imesaj', 'Mesajınız', '<textarea id="imesaj" name="imesaj" rows="5" data-ad="Mesaj" required></textarea>', True)}{kv('kvkk', 'Yazdıklarınız yalnızca talebinizi yanıtlamak için kullanılır ve WhatsApp üzerinden iletilir.', 'KVKK aydınlatma metni')}<button class="dugme genis" type="submit">Mesajı WhatsApp'ta aç</button>{HAZIR}</form></section>
 <section class="bolum bronz-zemin" data-bolum="Künye"><h2>Firma bilgileri</h2><div class="kunye levha"><div><h3>Adres</h3><p>Atatürk Mah. Korkmaz Sk. No: 32/2<br>06936 Sincan, Ankara</p></div><div><h3>Çalışma saatleri</h3><p>Pazartesi-Cumartesi 09.00-18.00<br>Pazar kapalı</p></div><div><h3>Şirket</h3><p>{UNVAN}<br>{SICIL}</p></div><div><h3>Barındırma</h3><p>Cloudflare, Inc. (ABD)<br>cloudflare.com</p></div></div></section>'''
-yaz('iletisim.html', 'İletişim ve Adres, Sincan | 2AS Güvenlik', '2AS Güvenlik: Atatürk Mah. Korkmaz Sk. No: 32/2, Sincan, Ankara. 0312 276 66 61. Pazartesi-Cumartesi 09.00-18.00.', il, 'iletisim', ld=[FIRMA])
+yaz('iletisim.html', 'İletişim ve Adres, Sincan | 2AS Güvenlik', '2AS Güvenlik: Atatürk Mah. Korkmaz Sk. No: 32/2, Sincan, Ankara. 0538 232 22 49. Pazartesi-Cumartesi 09.00-18.00.', il, 'iletisim', ld=[FIRMA])
 
 ka = kapak('Güvenlik görevlisi olarak katılın', 'Kimlik kartınız varsa birkaç bilgiyle başvurun, uygun bir görev açıldığında arayalım.', duz=True) + f'''
 <section class="bolum ikili dar-sol" data-bolum="İş başvurusu"><div><h2>Başvuru</h2><h3 style="margin:36px 0 10px">Kanunun aradığı başlıca şartlar</h3><ul style="display:grid;gap:10px;list-style:disc;padding-left:1.2em"><li>18 yaşını doldurmuş olmak</li><li>Silahsız görev için en az sekiz yıllık ilköğretim veya ortaokul, silahlı görev için en az lise mezunu olmak</li><li>Özel güvenlik temel eğitimini tamamlamış olmak ve geçerli kimlik kartı taşımak</li></ul><p class="kucuk" style="margin-top:16px">Şartların tamamı 5188 sayılı Kanunun 10. maddesindedir.</p></div>
@@ -267,7 +271,7 @@ aday = f'''<h1>İş başvurusu aydınlatma metni</h1>
 <h2>Kimlere aktarılır?</h2><p>Mesajınız, yurt dışında yerleşik Meta ve WhatsApp şirketlerinin altyapısından geçer. İstemezseniz telefonla veya ofisimize gelerek başvurabilirsiniz. İşe alınırsanız kanunun zorunlu kıldığı kurumlara bildirim yapılır.</p>
 <h2>Ne kadar saklarız?</h2><p>Başvurunuzu, değerlendirme için gerekli olduğu sürece saklarız. Amaç ortadan kalktığında veya siz istediğinizde, kanunun saklamayı zorunlu kıldığı bilgiler dışında sileriz.</p>
 {haklar}
-<p>Metin tarihi: 31.12.2026</p>'''
+<p>Metin tarihi: 02.01.2027</p>'''
 yaz('aday-aydinlatma.html', 'İş Başvurusu Aydınlatma Metni | 2AS Güvenlik', 'İş başvurusu sırasında verilen kişisel bilgilerin nasıl kullanıldığı.', f'<div class="yasal">{aday}</div>')
 yaz('404.html', 'Sayfa bulunamadı | 2AS Güvenlik', 'Aradığınız sayfa bulunamadı.', kapak('Bu kapı kapalı', 'Aradığınız sayfa taşınmış veya hiç olmamış olabilir.', duz=True, ek='<div class="dugmeler"><a class="dugme" href="index.html">Ana sayfaya dönün</a><a class="dugme cizgili" href="iletisim.html">Bize yazın</a></div>'))
 

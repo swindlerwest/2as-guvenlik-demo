@@ -3,7 +3,7 @@
 zip olarak elle yüklenir (Create deployment); dala göndermek tek başına siteyi değiştirmez."""
 import os, re, shutil, sys
 KOK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-CIK = os.path.abspath(sys.argv[1]); SITE = 'https://2asguvenlik.com'; TARIH = '2026-12-31'
+CIK = os.path.abspath(sys.argv[1]); SITE = 'https://2asguvenlik.com'; TARIH = '2027-01-02'
 assert not CIK.startswith(KOK + os.sep) and CIK != KOK
 os.makedirs(CIK, exist_ok=True)
 for x in os.listdir(CIK):          # .git korunur
