@@ -20,7 +20,7 @@
 - Ölçüm numarası `ayar.js` içine yazılınca izin penceresi kendiliğinden gelir; aynı anda `_uretim/cerez-metin.html` güncellenir.
 
 ## Firmadan beklenen
-- E-posta veya KEP adresi, sorumlu kişi, faaliyet izni no, saklama süreleri, tur kontrol cihazı ve rapor biçimi. Yanıt gelene kadar bu satırlar sitede yok.
+- KEP adresi, sorumlu kişi, faaliyet izni no, saklama süreleri, tur kontrol cihazı ve rapor biçimi. Yanıt gelene kadar bu satırlar sitede yok.
 - Kuruluş yılı, görevli sayısı ve eğitmen bilgisi teyit edilmeden siteye yazılmaz.
 - Unvan ve sicil no Ankara Ticaret Odası'nın üye listesinden alındı.
 - Telefon 0538 232 22 49 (Furkan, 02.01.2027). WhatsApp şimdilik 0312 276 66 61, firmanın kendi paylaşımından alındı.

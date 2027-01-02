@@ -9,6 +9,8 @@ TEL, WA_YAZI = '<a href="tel:+905382322249">0538 232 22 49</a>', '0312 276 66 61
 WA = 'https://wa.me/9' + WA_YAZI.replace(' ', '')
 HAT = f'{TEL}<br>Telefon ve WhatsApp' if WA_YAZI in TEL else f'Telefon: {TEL}<br>WhatsApp: <a href="{WA}" target="_blank" rel="noopener">{WA_YAZI}</a>'
 assert f"'{WA}?text='" in open(os.path.join(KOK, 'site.js'), encoding='utf-8').read()
+# email_off: Cloudflare adresi gizlemesin, JavaScript kapalıyken de okunsun.
+EPOSTA = '<!--email_off--><a href="mailto:2as.guvenlik@2asguvenlik.com">2as.guvenlik@2asguvenlik.com</a><!--/email_off-->'
 # Ölçüm numarası yoksa sorulacak izin de yoktur; numara girilince bağlantı gelir.
 OLCUM = re.search(r"(ga4|clarity|metaPixel|googleAds): '[^']+'", open(os.path.join(KOK, 'ayar.js'), encoding='utf-8').read())
 CEREZ_AYAR = '<a href="#" data-cerez-ayarlari>Çerez ayarları</a>' if OLCUM else ''
@@ -39,7 +41,7 @@ ALT = f'''<footer class="alt-bilgi" data-bolum="Alt bilgi">
   <div class="sutun">
     <div><img src="img/logo.svg" width="2408" height="712" alt="2AS Güvenlik" loading="lazy">
       <p>Atatürk Mah. Korkmaz Sk. No: 32/2<br>06936 Sincan, Ankara</p>
-      <p><a href="tel:+905382322249">0538 232 22 49</a></p>
+      <p>{TEL}<br>{EPOSTA}</p>
       <p class="durum" data-durum>Pazartesi-Cumartesi 09.00-18.00</p></div>
     <div><h2>Hizmetler</h2><ul>{''.join(f'<li><a href="{h["id"]}.html">{h["kisa"]}</a></li>' for h in HIZMET)}</ul></div>
     <div><h2>2AS</h2><ul><li><a href="tur-kontrolu.html">Tur kontrolü</a></li><li><a href="egitim.html">Eğitim</a></li><li><a href="egitim.html#haklar">Haklarınız</a></li><li><a href="referanslar.html">Referanslar</a></li><li><a href="kurumsal.html">Kurumsal</a></li><li><a href="kariyer.html">Kariyer</a></li></ul></div>
@@ -155,7 +157,7 @@ ana = f'''<section class="sahne koyu-zemin" id="sahne" data-asama="1" data-bolum
 <section class="bolum bronz-zemin" data-bolum="Referanslar"><h2 class="tabela">Kapısında görev yaptığımız {TOPLAM} yer</h2>{rehber()}<p class="dugmeler"><a class="dugme" href="referanslar.html">Bölgeye göre bakın</a></p></section>
 {sorular(SSS)}
 {kapanis()}'''
-FIRMA = {'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': '2AS Güvenlik', 'url': 'https://2asguvenlik.com/', 'legalName': UNVAN, 'telephone': '+905382322249', 'image': 'https://2asguvenlik.com/img/paylasim.jpg', 'logo': 'https://2asguvenlik.com/img/simge-512.png', 'address': {'@type': 'PostalAddress', 'streetAddress': 'Atatürk Mah. Korkmaz Sk. No: 32/2', 'postalCode': '06936', 'addressLocality': 'Sincan', 'addressRegion': 'Ankara', 'addressCountry': 'TR'}, 'openingHours': 'Mo-Sa 09:00-18:00', 'areaServed': 'Ankara'}
+FIRMA = {'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': '2AS Güvenlik', 'url': 'https://2asguvenlik.com/', 'legalName': UNVAN, 'telephone': '+905382322249', 'email': '2as.guvenlik@2asguvenlik.com', 'image': 'https://2asguvenlik.com/img/paylasim.jpg', 'logo': 'https://2asguvenlik.com/img/simge-512.png', 'address': {'@type': 'PostalAddress', 'streetAddress': 'Atatürk Mah. Korkmaz Sk. No: 32/2', 'postalCode': '06936', 'addressLocality': 'Sincan', 'addressRegion': 'Ankara', 'addressCountry': 'TR'}, 'openingHours': 'Mo-Sa 09:00-18:00', 'areaServed': 'Ankara'}
 yaz('index.html', 'Sincan Özel Güvenlik Şirketi, Ankara | 2AS Güvenlik', 'Site, fabrika ve etkinlikler için özel güvenlik, VIP ve makam koruması, tur kontrol sistemi ve alarm izleme. Sincan merkezli, Ankara geneli.', ana, seffaf=True, ld=[FIRMA, faq(SSS)], sahne=True)
 
 # ---------------- Hizmet sayfaları ----------------
@@ -238,10 +240,10 @@ tf = f'''<section class="bolum" style="padding-top:calc(var(--ust) + 72px)" data
 <section class="bolum bronz-zemin ikili" data-bolum="Telefon"><h2>Konuşmak daha mı kolay?</h2><div><p class="giris">{TEL}</p><p class="durum" data-durum>Pazartesi-Cumartesi 09.00-18.00</p></div></section>'''
 yaz('teklif.html', 'Güvenlik Teklifi Alın | 2AS Güvenlik', 'Yeri, saatleri ve ihtiyacı seçin, kaç görevli gerektiğini görün, mesajınız WhatsApp’ta hazır açılsın.', tf, 'teklif')
 
-il = f'''<header class="kapak duz koyu-zemin"><h1>İletişim</h1><p class="giris">{HAT}</p><p class="durum" data-durum style="margin-top:22px">Pazartesi-Cumartesi 09.00-18.00</p><div class="dugmeler"><a class="dugme" href="{WA}" target="_blank" rel="noopener">WhatsApp'tan yazın</a><a class="dugme cizgili" href="https://www.google.com/maps/search/?api=1&amp;query=Atat%C3%BCrk+Mah.+Korkmaz+Sk.+No%3A32%2F2+Sincan+Ankara" target="_blank" rel="noopener">Yol tarifi alın</a></div></header>
+il = f'''<header class="kapak duz koyu-zemin"><h1>İletişim</h1><p class="giris">{HAT}<br>{EPOSTA}</p><p class="durum" data-durum style="margin-top:22px">Pazartesi-Cumartesi 09.00-18.00</p><div class="dugmeler"><a class="dugme" href="{WA}" target="_blank" rel="noopener">WhatsApp'tan yazın</a><a class="dugme cizgili" href="https://www.google.com/maps/search/?api=1&amp;query=Atat%C3%BCrk+Mah.+Korkmaz+Sk.+No%3A32%2F2+Sincan+Ankara" target="_blank" rel="noopener">Yol tarifi alın</a></div></header>
 <section class="bolum ikili dar-sol" data-bolum="Mesaj formu"><div><h2>Bize yazın</h2><p style="margin-top:20px">Müşterimizseniz talebinizi veya şikâyetinizi buradan iletin. Teklif için <a href="teklif.html">teklif sayfasını</a> kullanın.</p></div>
 <form class="levha" data-wa="Merhaba, web sitenizden yazıyorum." data-olay="iletişim formu">{alan('konu', 'Konu', sec('konu', 'Konu', ['Mevcut müşteri talebi', 'Şikâyet', 'Ek görevli isteği', 'Diğer'], True))}{alan('iyer', 'Site veya firma adı (isteğe bağlı)', gir('iyer', 'Site veya firma', 'autocomplete="organization"'))}{alan('iad', 'Adınız', gir('iad', 'İsim', 'required autocomplete="name"'), True)}{alan('imesaj', 'Mesajınız', '<textarea id="imesaj" name="imesaj" rows="5" data-ad="Mesaj" required></textarea>', True)}{kv('kvkk', 'Yazdıklarınız yalnızca talebinizi yanıtlamak için kullanılır ve WhatsApp üzerinden iletilir.', 'KVKK aydınlatma metni')}<button class="dugme genis" type="submit">Mesajı WhatsApp'ta aç</button>{HAZIR}</form></section>
-<section class="bolum bronz-zemin" data-bolum="Künye"><h2>Firma bilgileri</h2><div class="kunye levha"><div><h3>Adres</h3><p>Atatürk Mah. Korkmaz Sk. No: 32/2<br>06936 Sincan, Ankara</p></div><div><h3>Çalışma saatleri</h3><p>Pazartesi-Cumartesi 09.00-18.00<br>Pazar kapalı</p></div><div><h3>Şirket</h3><p>{UNVAN}<br>{SICIL}</p></div><div><h3>Barındırma</h3><p>Cloudflare, Inc. (ABD)<br>cloudflare.com</p></div></div></section>'''
+<section class="bolum bronz-zemin" data-bolum="Künye"><h2>Firma bilgileri</h2><div class="kunye levha"><div><h3>Adres</h3><p>Atatürk Mah. Korkmaz Sk. No: 32/2<br>06936 Sincan, Ankara</p></div><div><h3>Telefon ve e-posta</h3><p>{TEL}<br>{EPOSTA}</p></div><div><h3>Çalışma saatleri</h3><p>Pazartesi-Cumartesi 09.00-18.00<br>Pazar kapalı</p></div><div><h3>Şirket</h3><p>{UNVAN}<br>{SICIL}</p></div><div><h3>Barındırma</h3><p>Cloudflare, Inc. (ABD)<br>cloudflare.com</p></div></div></section>'''
 yaz('iletisim.html', 'İletişim ve Adres, Sincan | 2AS Güvenlik', '2AS Güvenlik: Atatürk Mah. Korkmaz Sk. No: 32/2, Sincan, Ankara. 0538 232 22 49. Pazartesi-Cumartesi 09.00-18.00.', il, 'iletisim', ld=[FIRMA])
 
 ka = kapak('Güvenlik görevlisi olarak katılın', 'Kimlik kartınız varsa birkaç bilgiyle başvurun, uygun bir görev açıldığında arayalım.', duz=True) + f'''
@@ -252,14 +254,14 @@ yaz('kariyer.html', 'Güvenlik Görevlisi İş Başvurusu, Ankara | 2AS Güvenli
 # ---------------- Yasal metinler ----------------
 eski = lambda f: open(os.path.join(KOK, '_uretim', f), encoding='utf-8').read().strip()
 kvkk = eski('kvkk-metin.html').replace('<tr><td>Hizmet alırsanız', '<tr><td>İletişim formundaki konu, site veya firma adı ve mesajınız</td><td>Talebinizi veya şikâyetinizi sonuçlandırmak</td><td>Sözleşmenin ifası (KVKK 5/2-c), meşru menfaat (KVKK 5/2-f)</td></tr>\n<tr><td>Hizmet alırsanız')
-kvkk = kvkk.replace('Teklif formu sitede kayıt tutmaz: yazdıklarınız', '“Siteniz ne kadar güvende?” testindeki cevaplarınız, siz WhatsApp\'ta göndermedikçe tarayıcınızdan çıkmaz. Formlar sitede kayıt tutmaz: yazdıklarınız').replace('teklif formu, telefon ve WhatsApp', 'teklif ve iletişim formu, telefon ve WhatsApp').replace('<p>Çerezler için', '<p>İş başvurusu yapıyorsanız <a href="aday-aydinlatma.html">iş başvurusu aydınlatma metnini</a> okuyun.</p>\n<p>Çerezler için')
+kvkk = kvkk.replace('Teklif formu sitede kayıt tutmaz: yazdıklarınız', '“Siteniz ne kadar güvende?” testindeki cevaplarınız, siz WhatsApp\'ta göndermedikçe tarayıcınızdan çıkmaz. Formlar sitede kayıt tutmaz: yazdıklarınız').replace('teklif formu, telefon, WhatsApp ve e-posta', 'teklif ve iletişim formu, telefon, WhatsApp ve e-posta').replace('{EPOSTA}', EPOSTA).replace('<p>Çerezler için', '<p>İş başvurusu yapıyorsanız <a href="aday-aydinlatma.html">iş başvurusu aydınlatma metnini</a> okuyun.</p>\n<p>Çerezler için')
 assert kvkk.count('aday-aydinlatma') == 1 and 'göndermedikçe tarayıcınızdan' in kvkk and 'İletişim formundaki' in kvkk
-yaz('kvkk.html', 'KVKK Aydınlatma Metni | 2AS Güvenlik', '2AS Güvenlik formları, telefon ve WhatsApp üzerinden alınan kişisel bilgilerin nasıl kullanıldığı.', f'<div class="yasal">{kvkk}</div>')
+yaz('kvkk.html', 'KVKK Aydınlatma Metni | 2AS Güvenlik', '2AS Güvenlik formları, telefon, WhatsApp ve e-posta üzerinden alınan kişisel bilgilerin nasıl kullanıldığı.', f'<div class="yasal">{kvkk}</div>')
 yaz('cerez.html', 'Çerez Metni | 2AS Güvenlik', '2AS Güvenlik sitesinde kullanılan çerezler ve seçiminizi değiştirme yolu.', f'<div class="yasal">{eski("cerez-metin.html")}</div>')
-haklar = re.search(r'<h2>Haklarınız</h2>.*?şikâyette bulunabilirsiniz\.</p>', eski('kvkk-metin.html'), re.S)[0]
+haklar = re.search(r'<h2>Haklarınız</h2>.*?şikâyette bulunabilirsiniz\.</p>', kvkk, re.S)[0]
 aday = f'''<h1>İş başvurusu aydınlatma metni</h1>
 <p>Güvenlik görevlisi olarak başvurduğunuzda verdiğiniz bilgilerin nasıl kullanıldığını burada anlatıyoruz. Metin, 6698 sayılı Kişisel Verilerin Korunması Kanununun (KVKK) 10. maddesine göre hazırlanmıştır.</p>
-<h2>Veri sorumlusu</h2><p>{UNVAN} (2AS Güvenlik)<br>{SICIL}<br>Atatürk Mah. Korkmaz Sk. No: 32/2, 06936 Sincan, Ankara<br>Telefon: {TEL}</p>
+<h2>Veri sorumlusu</h2><p>{UNVAN} (2AS Güvenlik)<br>{SICIL}<br>Atatürk Mah. Korkmaz Sk. No: 32/2, 06936 Sincan, Ankara<br>Telefon: {TEL}<br>E-posta: {EPOSTA}</p>
 <h2>Hangi bilgileri, neden alıyoruz?</h2>
 <div class="tablo"><table><thead><tr><th>Bilgi</th><th>Amaç</th><th>Hukuki sebep</th></tr></thead><tbody>
 <tr><td>Adınız, ilçeniz, WhatsApp numaranız</td><td>Başvurunuzu almak ve sizi aramak</td><td>Sözleşmenin kurulması için gerekli olması (KVKK 5/2-c)</td></tr>
